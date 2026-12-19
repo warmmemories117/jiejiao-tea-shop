@@ -2300,7 +2300,7 @@ window.SFX = (function () {
     return true;
   }
 
-  function startMusic(mode) {
+  function startSynthMusic(mode) {
     if (!musicOn) { stopMusic(); return; }
     if (!ensure()) return;
     try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
@@ -2311,7 +2311,102 @@ window.SFX = (function () {
     musicMode = mode;
     if (!musicTimer) { nextT = ctx.currentTime + 0.1; musicTimer = setInterval(sched, 200); }
   }
+
+  // ---------- 场景 MP3 优先：music/<场景>.mp3 有文件就放文件，没有就退回 startSynthMusic ----------
+  var MP_FILES = {
+    title:        ['music/title.mp3', 'music/title.m4a'],
+    prep:         ['music/prep.mp3', 'music/prep.m4a'],
+    service:      ['music/service.mp3', 'music/service.m4a'],
+    service_fest: ['music/service_fest.mp3', 'music/service.mp3', 'music/service.m4a'],
+    service_rain: ['music/service_rain.mp3', 'music/service.mp3', 'music/service.m4a'],
+    close:        ['music/close.mp3', 'music/close.m4a'],
+    close_loss:   ['music/close_loss.mp3', 'music/close.mp3', 'music/close.m4a'],
+    story:        ['music/story.mp3', 'music/story.m4a'],
+    letter:       ['music/letter.mp3', 'music/letter.m4a'],
+    town:         ['music/town.mp3', 'music/town_win.mp3'],
+    lesson:       ['music/lesson.mp3'],
+    event:        ['music/event.mp3']
+  };
+  var mpCache = {}, mpCur = null, mpToken = 0, mpScene = null;
+
+  function mpFiles(scene) {
+    var custom = window.MUSIC_FILES && window.MUSIC_FILES[scene];
+    if (custom) return Array.isArray(custom) ? custom : [custom];
+    return MP_FILES[scene] || [];
+  }
+  function mpLoad(url, cb) {
+    var c = mpCache[url];
+    if (c && c.buf) { cb(c.buf); return; }
+    if (c && c.err) { cb(null); return; }
+    if (c && c.wait) { c.wait.push(cb); return; }
+    c = mpCache[url] = { wait: [cb] };
+    var called = false;
+    var done = function (buf) {
+      if (called) return; called = true;
+      if (buf) c.buf = buf; else c.err = true;
+      var w = c.wait; c.wait = null; (w || []).forEach(function (f) { try { f(buf); } catch (e) {} });
+    };
+    try {
+      fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+        .then(function (ab) {
+          var pr = ctx.decodeAudioData(ab, function (b) { done(b); }, function () { done(null); });
+          if (pr && pr.then) pr.then(function (b) { done(b); }).catch(function () { done(null); });
+        }).catch(function () { done(null); });
+    } catch (e) { done(null); }
+  }
+  function mpStop(fade) {
+    if (!mpCur || !ctx) return;
+    var cur = mpCur; mpCur = null;
+    try {
+      var t = ctx.currentTime, f = fade == null ? 0.25 : fade;
+      if (f > 0) {
+        cur.gain.gain.cancelScheduledValues(t);
+        cur.gain.gain.setValueAtTime(cur.gain.gain.value || 0.9, t);
+        cur.gain.gain.linearRampToValueAtTime(0.0001, t + f);
+        cur.src.stop(t + f + 0.05);
+      } else cur.src.stop();
+    } catch (e) {}
+  }
+  function mpStart(buf, key) {
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var g = ctx.createGain();
+    var t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.9, t + 0.35);
+    src.connect(g); g.connect(musicBus);
+    src.start(t);
+    mpCur = { key: key, src: src, gain: g };
+    mpScene = key;
+  }
+  function playScene(scene, synthMode) {
+    if (!musicOn) { stopMusic(); return; }
+    if (!ensure()) return;
+    try { if (ctx.state === 'suspended' && !hiddenPaused) ctx.resume(); } catch (e) {}
+    if (mpCur && mpCur.key === scene) return;   // 同一场景正在放 MP3：保持（后台回来也是）
+    var token = ++mpToken;
+    var list = mpFiles(scene);
+    if (!list.length) { mpScene = null; mpStop(0.25); startSynthMusic(synthMode || 'prep'); return; }
+    var tryAt = function (i) {
+      if (token !== mpToken) return;
+      if (i >= list.length) { mpScene = null; mpStop(0.25); startSynthMusic(synthMode || 'prep'); return; }
+      mpLoad(list[i], function (buf) {
+        if (token !== mpToken) return;
+        if (!buf) { tryAt(i + 1); return; }
+        if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+        if (songTimer) { clearInterval(songTimer); songTimer = null; }
+        musicMode = null; songResume = null;
+        mpStop(0.3);
+        mpStart(buf, scene);
+      });
+    };
+    tryAt(0);
+  }
+  // 旧接口保留：按屏幕给个默认场景
+  function startMusic(mode) { playScene(mode === 'service' ? 'service' : 'prep', mode); }
+
   function stopMusic() {
+    mpToken++;
+    mpStop(0.12); mpScene = null;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (songTimer) { clearInterval(songTimer); songTimer = null; }
     musicMode = null; songResume = null;
@@ -2340,6 +2435,7 @@ window.SFX = (function () {
   function hardStop() {
     // 页面真的要走了：停掉所有计时器并挂起音频
     hiddenPaused = true; songResume = null;
+    mpToken++; mpStop(0); mpScene = null;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (songTimer) { clearInterval(songTimer); songTimer = null; }
     musicMode = null;
@@ -2356,7 +2452,7 @@ window.SFX = (function () {
   function setMusic(on) { musicOn = !!on; if (!musicOn) stopMusic(); }
   function unlock() { if (!ensure()) return; try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
 
-  return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
+  return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpCur ? mpCur.key : null, cached: Object.keys(mpCache).map(function (k) { return k + ':' + (mpCache[k].buf ? 'ok' : mpCache[k].err ? 'miss' : '?'); }) }; }, isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
 
 </script>
@@ -3293,13 +3389,28 @@ window.UI = {
 
   // ---------- 音效（交给 SFX 引擎，见 js/sfx.js） ----------
   UI.sfx = function (kind, arg) { if (window.SFX) { try { SFX.play(kind, arg); } catch (e) {} } };
+  UI.musicScene = function () {
+    if (!window.S || UI.screen === 'title') return 'title';
+    if (UI.screen === 'prep') return 'prep';
+    if (UI.screen === 'close') { try { var r = window.S.lastReport; return (r && r.net < 0) ? 'close_loss' : 'close'; } catch (e) { return 'close'; } }
+    if (UI.screen === 'service') {
+      try {
+        if (G.isFairDay() || G.festival()) return 'service_fest';
+        if (window.S.weatherId === 'rain' || window.S.weatherId === 'cold' || window.S.compDays > 0) return 'service_rain';
+      } catch (e) {}
+      return 'service';
+    }
+    return 'prep';
+  };
   UI.syncAudio = function () {
     if (!window.SFX) return;
     var st = (window.S && window.S.settings) || {};
     SFX.setSfx(st.sound !== false);
     SFX.setMusic(st.music !== false);
     if (window.S && (UI.screen === 'service' || UI.screen === 'prep' || UI.screen === 'close')) {
-      SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
+      var scene = UI.musicScene();
+      if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');
+      else SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
     } else SFX.stopMusic();
   };
 
@@ -3370,7 +3481,7 @@ window.UI = {
       '<button class="btn ' + (saved ? '' : 'primary ') + 'big" onclick="UI.newGameAsk()">' + (saved ? '另开一家新店' : '开一家小店 →') + '</button>' +
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.5</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.6</p>' +
       '</div>';
   }
   UI.continueGame = function () {

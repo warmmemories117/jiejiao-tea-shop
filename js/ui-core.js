@@ -12,13 +12,28 @@ window.UI = {
 
   // ---------- 音效（交给 SFX 引擎，见 js/sfx.js） ----------
   UI.sfx = function (kind, arg) { if (window.SFX) { try { SFX.play(kind, arg); } catch (e) {} } };
+  UI.musicScene = function () {
+    if (!window.S || UI.screen === 'title') return 'title';
+    if (UI.screen === 'prep') return 'prep';
+    if (UI.screen === 'close') { try { var r = window.S.lastReport; return (r && r.net < 0) ? 'close_loss' : 'close'; } catch (e) { return 'close'; } }
+    if (UI.screen === 'service') {
+      try {
+        if (G.isFairDay() || G.festival()) return 'service_fest';
+        if (window.S.weatherId === 'rain' || window.S.weatherId === 'cold' || window.S.compDays > 0) return 'service_rain';
+      } catch (e) {}
+      return 'service';
+    }
+    return 'prep';
+  };
   UI.syncAudio = function () {
     if (!window.SFX) return;
     var st = (window.S && window.S.settings) || {};
     SFX.setSfx(st.sound !== false);
     SFX.setMusic(st.music !== false);
     if (window.S && (UI.screen === 'service' || UI.screen === 'prep' || UI.screen === 'close')) {
-      SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
+      var scene = UI.musicScene();
+      if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');
+      else SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
     } else SFX.stopMusic();
   };
 
@@ -89,7 +104,7 @@ window.UI = {
       '<button class="btn ' + (saved ? '' : 'primary ') + 'big" onclick="UI.newGameAsk()">' + (saved ? '另开一家新店' : '开一家小店 →') + '</button>' +
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.5</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.6</p>' +
       '</div>';
   }
   UI.continueGame = function () {
