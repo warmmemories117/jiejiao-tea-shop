@@ -1,0 +1,2459 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《街角茶饮铺》游戏说明与设计文档</title>
+<style>
+:root{--bg:#F6EFDF;--card:#FFFBF2;--ink:#3B352B;--muted:#8A806C;--matcha:#7FA05A;--matcha-d:#4E6B3C;--line:#E3D8C0;--terra:#C97B4A}
+*{box-sizing:border-box}
+body{margin:0;background:#E7DEC8;color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+.page{max-width:820px;margin:0 auto;background:var(--bg);padding:26px 20px 60px;box-shadow:0 0 30px rgba(70,55,25,.12);min-height:100vh}
+h1{font-family:"Songti SC","STSong",serif;color:var(--matcha-d);font-size:30px;letter-spacing:3px;margin:8px 0 6px;border-bottom:3px solid var(--matcha);padding-bottom:10px}
+h2{font-family:"Songti SC","STSong",serif;color:var(--matcha-d);font-size:22px;letter-spacing:2px;margin:34px 0 10px;padding-left:10px;border-left:6px solid var(--matcha)}
+h3{font-size:17px;color:#41562F;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
+p,li{font-size:14.5px}
+blockquote{margin:10px 0;padding:8px 14px;background:#EEF4E3;border-left:4px solid var(--matcha);border-radius:0 10px 10px 0;color:#41562F}
+blockquote p{margin:2px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#EFE6D0;padding:1px 5px;border-radius:5px}
+pre{background:#2F3328;color:#F4EAD2;padding:14px;border-radius:12px;overflow-x:auto;font-size:12.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:10px 0 14px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 6px rgba(80,64,32,.08);font-size:13px;display:block;overflow-x:auto;white-space:normal}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#E9DFC5;color:#41562F;font-weight:700;white-space:nowrap}
+tr:nth-child(even) td{background:#FBF6E9}
+hr{border:none;border-top:2px dashed var(--line);margin:26px 0}
+a{color:var(--terra)}
+strong{color:#3A4A2A}
+@media (max-width:480px){.page{padding:18px 12px 50px}h1{font-size:24px}h2{font-size:19px}table{font-size:12px}th,td{padding:5px 6px}}
+@media print{body{background:#fff}.page{box-shadow:none;max-width:none}pre{white-space:pre-wrap}}
+</style></head>
+<body><div class="page"><h1>《街角茶饮铺》游戏说明与设计文档</h1>
+<blockquote>
+<p>版本 <strong>v1.0</strong> · 2026-12-20 · 单页离线模拟经营游戏 · 手机竖屏 390×844 设计基准
+入口：<code>index.html</code>（开发版） / <code>standalone.html</code>（单文件离线版）</p>
+</blockquote>
+<hr />
+<h2>0. 速览</h2>
+<p><strong>一句话</strong>：现代新中式街角茶饮铺模拟经营——白天限时手作出杯，打烊算账进货，靠配方、定价、装修、员工和熟客，把一间小店做成一条街的招牌。</p>
+<ul>
+<li><strong>核心循环</strong>：营业前（看预测 → 上架菜单、调价、备料）→ 营业中（客人排队，选「茶底 → 配料 → 糖度」出杯）→ 打烊（账本、任务、故事、成就）→ 次日</li>
+<li><strong>成长线</strong>：连锁扩张（6 处地段分店）＋ 员工（店员/店长/培训）＋ 装修（14 件）＋ 配方研发（52 款）＋ 熟客故事（10 人 × 4 段）＋ 节令（四季、13 个节日、6 种天气）</li>
+<li><strong>没有</strong>：联机、排行榜、内购、硬性倒闭结局（缺钱时街坊会借 ¥50 应急）</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>茶底 / 配料 / 糖度</td>
+<td>11 / 19 / 5</td>
+</tr>
+<tr>
+<td>配方</td>
+<td>52（开局 4 · 入门 11 · 进阶 12 · 招牌 12 · 季节 8 · 地段 5）</td>
+</tr>
+<tr>
+<td>客群</td>
+<td>6 类</td>
+</tr>
+<tr>
+<td>地段（分店）</td>
+<td>6 处</td>
+</tr>
+<tr>
+<td>装修</td>
+<td>14 件</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>10 位候选</td>
+</tr>
+<tr>
+<td>熟客故事</td>
+<td>10 人 × 4 段 = 40 段</td>
+</tr>
+<tr>
+<td>成就</td>
+<td>37 个</td>
+</tr>
+<tr>
+<td>节日 / 天气 / 季节</td>
+<td>13 / 6 / 4</td>
+</tr>
+<tr>
+<td>每日任务</td>
+<td>3 个（6 种类型轮换）</td>
+</tr>
+<tr>
+<td>主线</td>
+<td>外婆的信 12 封 + 老街记事 8 则</td>
+</tr>
+<tr>
+<td>街坊事件</td>
+<td>14 个（二选一）</td>
+</tr>
+<tr>
+<td>周伯的手艺课</td>
+<td>5 堂（渐进解锁新动作）</td>
+</tr>
+<tr>
+<td>冰度</td>
+<td>4 档（每单独立）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. 怎么玩（玩家手册）</h2>
+<h3>1.1 打开与存档</h3>
+<ul>
+<li>打开 <code>index.html</code> 或 <code>standalone.html</code> 即玩；标题页「开一家小店」→ 给店名（默认「一叶茶铺」，最多 10 字）→ 进入第 1 天营业前。</li>
+<li>自动存档在浏览器本地（键 <code>tea_shop_save_v1</code>）：每天打烊、每次购买/研发/上架都会保存；下次打开标题页会出现「继续经营」。</li>
+<li>设置面板里可以清空存档重新开始；标题页选「另开一家新店」会覆盖旧存档（有提示）。</li>
+</ul>
+<h3>1.2 一天的流程</h3>
+<p><strong>① 营业前</strong>
+- 顶部：第几天 / 日期 / 天气 / 季节 / 节日，钱与口碑；店铺行（店名 · 地段 · 等级，右侧「开分店 → / 切换驻店 ⇄」）。
+- <strong>今日预测</strong>：预计客人区间、客群比例、各因素倍率（天气、季节、节日、口碑、装修、店等级）；若达上限会标注「已达单店日接待上限 40」。
+- <strong>今日可能来的熟客</strong>：显示他们的「老样子」，没上架会标红提醒「记得上架备料」。
+- <strong>今日菜单</strong>：每款茶显示热销标签、可售杯数（受库存限制）、成本、推荐价；<code>− / +</code> 每次调价 0.5；「下架」；底部「茶谱 · 上架新茶」「研发新配方」。
+- <strong>备料进货</strong>：菜单用料置顶（库存、预计需要、单价，<code>+1</code> / <code>+5</code> 即买即扣钱），其他原料折叠；右上「一键补齐」按预测自动补到建议量。
+- <strong>今日任务</strong>：3 个任务进度条与奖励（钱 + 口碑）。
+- <strong>工具九宫格</strong>：茶谱、装修、员工、分店、图鉴、成就、设置；底部提示条；固定底栏「开门营业」。</p>
+<p><strong>② 营业中（实时）</strong>
+- 场景：墙面插画（窗、吊灯、黑板、茶罐架；右上角显示已购装修图标）+ 客人队列（最多同时 6 位）。
+- 每位客人头顶气泡：茶名、配方（茶底·配料·糖度）、价格；下方头像、耐心条、客群名；熟客有「熟客」角标。当前正在招呼的客人卡片高亮并上浮。
+- 制作台：当前杯预览 + 已选配方 + 「客人点单」提示 + 清空；三行横向 chips：茶底（库存 &gt; 0 的才显示，带库存数）、配料、糖度；最下方「递出」。
+- 每位员工的自动出杯进度条显示在场景与制作台之间的员工条里；连击（≥2）显示在场景左上。
+- 右上 ⏸ 可暂停（客人等你回来）；「递 出」按钮只有三样都选好才亮。</p>
+<p><strong>③ 打烊结算</strong>
+- 「打烊」印章、店名、天气、接待总人数；<strong>今日净利</strong>大字（亏损变红）；
+- 明细：营业额、小费、进货支出、员工工资、房租、各分店净利（含杯数）；隔夜损耗；
+- 六格统计：出杯、失误、等不及走人、最高连击、快速出杯、熟客招待；口碑 起始→结束 与变化值；
+- 今日任务完成情况（含奖励）；「今天的新故事」可点开读；「新成就」；
+- 底部「新的一天 →」。</p>
+<p><strong>④ 经营面板</strong>（营业前 / 打烊 / 任何时刻都能从浮层打开）</p>
+<table>
+<thead>
+<tr>
+<th>面板</th>
+<th>能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>茶谱 · 配方</td>
+<td>「已掌握」上架/下架；「可研发」看条件并花钱研发（一次买断）</td>
+</tr>
+<tr>
+<td>小店装修</td>
+<td>查看本店加成汇总；14 件装饰逐件购买（买后立即生效）</td>
+</tr>
+<tr>
+<td>员工</td>
+<td>已雇用：改派门店、设为/卸任店长、培训（Lv1→3）、解雇；招聘：看条件雇用</td>
+</tr>
+<tr>
+<td>分店与地段</td>
+<td>现有店铺：状态、扩建、切换驻店；分店：盈亏明细、主轴偏好（经典/甜系/清爽/奶香/季节）、店长；新地段：开店费与条件、「在这里开店」选店长</td>
+</tr>
+<tr>
+<td>熟客图鉴</td>
+<td>10 位熟客：老样子、招待次数、四段故事（已解锁可展开读，未解锁显示还差几次）</td>
+</tr>
+<tr>
+<td>成就与统计</td>
+<td>10 项统计 + 37 个成就的达成情况</td>
+</tr>
+<tr>
+<td>怎么玩</td>
+<td>规则速查</td>
+</tr>
+<tr>
+<td>设置</td>
+<td>音效开关、玩法说明、清空存档</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 出杯判定</h3>
+<ul>
+<li><strong>做对</strong>：所选茶底/配料/糖度与客人点单完全一致 → 得售价 + 小费，连击 +1，口碑 +0.003（受装修加成）并加 +0.001（快速）。</li>
+<li><strong>快速出杯</strong>：递出时客人剩余耐心 &gt; 55% → 计入「快速出杯」任务并加口碑，小费额外 +6%。</li>
+<li><strong>做错</strong>：扣该杯的料（浪费）、口碑 −0.03、连击清零、客人剩余耐心 −30%，并提示正确配方。</li>
+<li><strong>等不及走人</strong>：耐心归零离开，口碑 −0.04、连击清零、计一次「走人」。</li>
+<li><strong>售罄</strong>：库存不够的款显示「售罄 · 点我致歉」，点卡片即致歉送走（口碑 −0.015，不算走人）。</li>
+<li><strong>连击</strong>：连续做对次数；小费加成 = min(5%, 连击 × 0.4%)；每位客人被服务后重新以当前连击计算。</li>
+<li><strong>员工出杯</strong>：队列里除当前客人以外的人，由员工按间隔自动完成（准确率见员工表），小费减半；失手则口碑 −0.015、客人耐心 −25%。</li>
+<li><strong>库存</strong>：做对/做错都会扣 1 份茶底 + 1 份配料；糖度不耗库存。</li>
+</ul>
+<h3>1.4 键盘快捷键（电脑）</h3>
+<ul>
+<li>茶底：<code>Q W E R T Y U I O</code>（按制作台顺序，取前 9 种有库存的茶底）</li>
+<li>配料：<code>A S D F G H J K L</code>（同上，前 9 种有库存的配料）</li>
+<li>糖度：<code>1 2 3 4 5</code> = 无糖 / 三分糖 / 五分糖 / 七分糖 / 全糖</li>
+<li>冰度：<code>Z X C V</code> = 热饮 / 去冰 / 少冰 / 正常冰（解锁冰度后可用）</li>
+<li><code>Enter</code> 按住雪克、松手出杯（未解锁雪克时=递出） · <code>空格</code> 清空 · <code>P</code> 或 <code>Esc</code> 暂停</li>
+</ul>
+<h3>1.5 新手五条建议</h3>
+<ol>
+<li>第一天料是送的（8 杯茉莉、8 杯红茶、6 杯乌龙、4 杯桂花、珍珠/椰果各 8、仙草 6、奶盖 4），直接开门就能做 6–8 杯；做完再补。</li>
+<li>先攒钱把「校门口」分店开出来（¥1500 + 口碑 1.6★），但要先雇一个人当店长——雇「小鹿」最便宜。</li>
+<li>熟客只在常驻的那家店出现：想听林阿婆/陈老师/豆豆的故事就守巷口，想听小满就去校门口驻店。</li>
+<li>调价别贪：高于推荐价 15% 就开始掉客流、掉耐心；略低（≤85%）能带客流。</li>
+<li>隔夜的奶盖、鲜奶、芋圆等会损耗 15%，按预测备料别囤太多。</li>
+</ol>
+<hr />
+<h2>2. 系统详解</h2>
+<h3>2.1 茶底（11 种，糖度不耗库存）</h3>
+<table>
+<thead>
+<tr>
+<th>茶底</th>
+<th>成本/份</th>
+<th>适合谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>绿茶</td>
+<td>¥1.2</td>
+<td>—</td>
+</tr>
+<tr>
+<td>红茶</td>
+<td>¥1.3</td>
+<td>街坊长辈、小朋友</td>
+</tr>
+<tr>
+<td>乌龙</td>
+<td>¥1.5</td>
+<td>街坊长辈、夜猫子</td>
+</tr>
+<tr>
+<td>茉莉花茶</td>
+<td>¥1.6</td>
+<td>街坊长辈、游客</td>
+</tr>
+<tr>
+<td>普洱</td>
+<td>¥2</td>
+<td>街坊长辈</td>
+</tr>
+<tr>
+<td>白茶</td>
+<td>¥2.2</td>
+<td>街坊长辈、上班族</td>
+</tr>
+<tr>
+<td>桂花乌龙</td>
+<td>¥2.4</td>
+<td>街坊长辈、学生、游客</td>
+</tr>
+<tr>
+<td>蜜桃乌龙</td>
+<td>¥2.6</td>
+<td>学生、小朋友、游客</td>
+</tr>
+<tr>
+<td>冷萃茶</td>
+<td>¥2.8</td>
+<td>上班族、夜猫子</td>
+</tr>
+<tr>
+<td>抹茶</td>
+<td>¥3</td>
+<td>上班族、夜猫子、学生、游客</td>
+</tr>
+<tr>
+<td>炭焙茶</td>
+<td>¥2.3</td>
+<td>上班族、夜猫子</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 配料（19 种，含 4 种季节限定）</h3>
+<table>
+<thead>
+<tr>
+<th>配料</th>
+<th>成本/份</th>
+<th>形态</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>珍珠</td>
+<td>¥0.8</td>
+<td>粒</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>椰果</td>
+<td>¥0.8</td>
+<td>块</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>西米</td>
+<td>¥0.8</td>
+<td>粒</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>仙草</td>
+<td>¥0.9</td>
+<td>块</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>红豆</td>
+<td>¥0.9</td>
+<td>粒</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>燕麦</td>
+<td>¥1</td>
+<td>粒</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>寒天晶球</td>
+<td>¥1</td>
+<td>粒</td>
+<td>耐放</td>
+</tr>
+<tr>
+<td>芦荟</td>
+<td>¥1.1</td>
+<td>块</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>芋圆</td>
+<td>¥1.2</td>
+<td>粒</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>布丁</td>
+<td>¥1.2</td>
+<td>块</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>桂花冻</td>
+<td>¥1.2</td>
+<td>块</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>米麻薯</td>
+<td>¥1.4</td>
+<td>块</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>奶盖</td>
+<td>¥1.5</td>
+<td>盖/奶</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>鲜奶</td>
+<td>¥1.6</td>
+<td>盖/奶</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>芝士奶盖</td>
+<td>¥2</td>
+<td>盖/奶</td>
+<td>过夜损耗 15%</td>
+</tr>
+<tr>
+<td>樱花冻</td>
+<td>¥1.5</td>
+<td>块</td>
+<td>仅春季可买，过夜损耗 15%</td>
+</tr>
+<tr>
+<td>杨梅</td>
+<td>¥1.5</td>
+<td>粒</td>
+<td>仅夏季可买，过夜损耗 15%</td>
+</tr>
+<tr>
+<td>栗子泥</td>
+<td>¥1.4</td>
+<td>盖/奶</td>
+<td>仅秋季可买，过夜损耗 15%</td>
+</tr>
+<tr>
+<td>烤梨</td>
+<td>¥1.5</td>
+<td>块</td>
+<td>仅冬季可买，过夜损耗 15%</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 糖度</h3>
+<p>无糖 / 三分糖 / 五分糖 / 七分糖 / 全糖（0 / 30 / 50 / 70 / 100）。低糖讨好长辈与上班族，高糖讨好小朋友、学生、夜猫子；上班族与长辈对全糖明显反感。</p>
+<h3>2.4 配方总表（52 款）</h3>
+<p>推荐价 = 成本 × 3.2，向上取整到 0.5。<strong>吸引力</strong> = 口味与客群匹配度（见 3.1）。</p>
+<p><strong>开局 · 4 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>晨露茉莉</td>
+<td>茉莉花茶 + 珍珠 + 五分糖</td>
+<td>¥2.4</td>
+<td>¥8</td>
+<td>开局自带</td>
+</tr>
+<tr>
+<td>古早红茶</td>
+<td>红茶 + 椰果 + 七分糖</td>
+<td>¥2.1</td>
+<td>¥7</td>
+<td>开局自带</td>
+</tr>
+<tr>
+<td>山野乌龙</td>
+<td>乌龙 + 仙草 + 三分糖</td>
+<td>¥2.4</td>
+<td>¥8</td>
+<td>开局自带</td>
+</tr>
+<tr>
+<td>桂香奶盖</td>
+<td>桂花乌龙 + 奶盖 + 五分糖</td>
+<td>¥3.9</td>
+<td>¥12.5</td>
+<td>开局自带</td>
+</tr>
+</tbody>
+</table>
+<p><strong>入门茶单 · 11 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>茉香奶绿</td>
+<td>茉莉花茶 + 鲜奶 + 五分糖</td>
+<td>¥3.2</td>
+<td>¥10.5</td>
+<td>研发 ¥70 · 口碑 1.2★</td>
+</tr>
+<tr>
+<td>古法黑糖珍珠</td>
+<td>红茶 + 珍珠 + 七分糖</td>
+<td>¥2.1</td>
+<td>¥7</td>
+<td>研发 ¥80 · 口碑 1.2★</td>
+</tr>
+<tr>
+<td>乌龙燕麦</td>
+<td>乌龙 + 燕麦 + 三分糖</td>
+<td>¥2.5</td>
+<td>¥8</td>
+<td>研发 ¥80 · 口碑 1.3★</td>
+</tr>
+<tr>
+<td>蜜桃乌龙冻</td>
+<td>蜜桃乌龙 + 桂花冻 + 五分糖</td>
+<td>¥3.8</td>
+<td>¥12.5</td>
+<td>研发 ¥100 · 口碑 1.4★</td>
+</tr>
+<tr>
+<td>抹茶奶盖</td>
+<td>抹茶 + 奶盖 + 五分糖</td>
+<td>¥4.5</td>
+<td>¥14.5</td>
+<td>研发 ¥120 · 口碑 1.5★</td>
+</tr>
+<tr>
+<td>普洱仙草</td>
+<td>普洱 + 仙草 + 无糖</td>
+<td>¥2.9</td>
+<td>¥9.5</td>
+<td>研发 ¥100 · 口碑 1.3★</td>
+</tr>
+<tr>
+<td>桂花冻乌龙</td>
+<td>桂花乌龙 + 桂花冻 + 三分糖</td>
+<td>¥3.6</td>
+<td>¥12</td>
+<td>研发 ¥110 · 口碑 1.5★</td>
+</tr>
+<tr>
+<td>茉莉椰果</td>
+<td>茉莉花茶 + 椰果 + 三分糖</td>
+<td>¥2.4</td>
+<td>¥8</td>
+<td>研发 ¥70 · 口碑 1.2★</td>
+</tr>
+<tr>
+<td>白茶芦荟</td>
+<td>白茶 + 芦荟 + 三分糖</td>
+<td>¥3.3</td>
+<td>¥11</td>
+<td>研发 ¥110 · 口碑 1.6★</td>
+</tr>
+<tr>
+<td>红茶布丁</td>
+<td>红茶 + 布丁 + 七分糖</td>
+<td>¥2.5</td>
+<td>¥8</td>
+<td>研发 ¥90 · 口碑 1.3★</td>
+</tr>
+<tr>
+<td>经典奶茶</td>
+<td>红茶 + 鲜奶 + 七分糖</td>
+<td>¥2.9</td>
+<td>¥9.5</td>
+<td>研发 ¥90 · 口碑 1.3★</td>
+</tr>
+</tbody>
+</table>
+<p><strong>进阶茶单 · 12 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冷萃西米露</td>
+<td>冷萃茶 + 西米 + 五分糖</td>
+<td>¥3.6</td>
+<td>¥12</td>
+<td>研发 ¥180 · 口碑 2.0★</td>
+</tr>
+<tr>
+<td>芝士桃桃</td>
+<td>蜜桃乌龙 + 芝士奶盖 + 五分糖</td>
+<td>¥4.6</td>
+<td>¥15</td>
+<td>研发 ¥220 · 口碑 2.2★</td>
+</tr>
+<tr>
+<td>抹茶红豆</td>
+<td>抹茶 + 红豆 + 三分糖</td>
+<td>¥3.9</td>
+<td>¥12.5</td>
+<td>研发 ¥200 · 口碑 2.0★</td>
+</tr>
+<tr>
+<td>桂花芝士乌龙</td>
+<td>桂花乌龙 + 芝士奶盖 + 三分糖</td>
+<td>¥4.4</td>
+<td>¥14.5</td>
+<td>研发 ¥240 · 口碑 2.4★</td>
+</tr>
+<tr>
+<td>陈香普洱燕麦</td>
+<td>普洱 + 燕麦 + 无糖</td>
+<td>¥3</td>
+<td>¥10</td>
+<td>研发 ¥160 · 口碑 2.0★</td>
+</tr>
+<tr>
+<td>白茶奶盖</td>
+<td>白茶 + 奶盖 + 三分糖</td>
+<td>¥3.7</td>
+<td>¥12</td>
+<td>研发 ¥200 · 口碑 2.1★</td>
+</tr>
+<tr>
+<td>蜜桃麻薯</td>
+<td>蜜桃乌龙 + 米麻薯 + 五分糖</td>
+<td>¥4</td>
+<td>¥13</td>
+<td>研发 ¥220 · 口碑 2.3★</td>
+</tr>
+<tr>
+<td>冷萃寒天</td>
+<td>冷萃茶 + 寒天晶球 + 三分糖</td>
+<td>¥3.8</td>
+<td>¥12.5</td>
+<td>研发 ¥190 · 口碑 2.1★</td>
+</tr>
+<tr>
+<td>炭焙芋圆奶茶</td>
+<td>炭焙茶 + 芋圆 + 五分糖</td>
+<td>¥3.5</td>
+<td>¥11.5</td>
+<td>研发 ¥230 · 口碑 2.5★</td>
+</tr>
+<tr>
+<td>茉莉甘露</td>
+<td>茉莉花茶 + 寒天晶球 + 七分糖</td>
+<td>¥2.6</td>
+<td>¥8.5</td>
+<td>研发 ¥150 · 口碑 1.8★</td>
+</tr>
+<tr>
+<td>红茶芝士奶盖</td>
+<td>红茶 + 芝士奶盖 + 五分糖</td>
+<td>¥3.3</td>
+<td>¥11</td>
+<td>研发 ¥210 · 口碑 2.2★</td>
+</tr>
+<tr>
+<td>抹茶寒天</td>
+<td>抹茶 + 寒天晶球 + 三分糖</td>
+<td>¥4</td>
+<td>¥13</td>
+<td>研发 ¥230 · 口碑 2.4★</td>
+</tr>
+</tbody>
+</table>
+<p><strong>招牌茶单 · 12 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冷萃芝士奶盖</td>
+<td>冷萃茶 + 芝士奶盖 + 三分糖</td>
+<td>¥4.8</td>
+<td>¥15.5</td>
+<td>研发 ¥360 · 口碑 3.0★</td>
+</tr>
+<tr>
+<td>炭焙仙草奶茶</td>
+<td>炭焙茶 + 仙草 + 五分糖</td>
+<td>¥3.2</td>
+<td>¥10.5</td>
+<td>研发 ¥300 · 口碑 2.8★</td>
+</tr>
+<tr>
+<td>抹茶麻薯</td>
+<td>抹茶 + 米麻薯 + 三分糖</td>
+<td>¥4.4</td>
+<td>¥14.5</td>
+<td>研发 ¥380 · 口碑 3.0★</td>
+</tr>
+<tr>
+<td>蜜桃布丁</td>
+<td>蜜桃乌龙 + 布丁 + 五分糖</td>
+<td>¥3.8</td>
+<td>¥12.5</td>
+<td>研发 ¥300 · 口碑 2.7★</td>
+</tr>
+<tr>
+<td>桂花芋圆</td>
+<td>桂花乌龙 + 芋圆 + 五分糖</td>
+<td>¥3.6</td>
+<td>¥12</td>
+<td>研发 ¥320 · 口碑 2.9★</td>
+</tr>
+<tr>
+<td>白茶仙草</td>
+<td>白茶 + 仙草 + 无糖</td>
+<td>¥3.1</td>
+<td>¥10</td>
+<td>研发 ¥300 · 口碑 2.8★</td>
+</tr>
+<tr>
+<td>普洱鲜奶</td>
+<td>普洱 + 鲜奶 + 三分糖</td>
+<td>¥3.6</td>
+<td>¥12</td>
+<td>研发 ¥330 · 口碑 3.0★</td>
+</tr>
+<tr>
+<td>冷萃红豆</td>
+<td>冷萃茶 + 红豆 + 三分糖</td>
+<td>¥3.7</td>
+<td>¥12</td>
+<td>研发 ¥340 · 口碑 3.1★</td>
+</tr>
+<tr>
+<td>红茶米麻薯</td>
+<td>红茶 + 米麻薯 + 七分糖</td>
+<td>¥2.7</td>
+<td>¥9</td>
+<td>研发 ¥300 · 口碑 2.8★</td>
+</tr>
+<tr>
+<td>乌龙芝士</td>
+<td>乌龙 + 芝士奶盖 + 三分糖</td>
+<td>¥3.5</td>
+<td>¥11.5</td>
+<td>研发 ¥350 · 口碑 3.1★</td>
+</tr>
+<tr>
+<td>茉香芦荟</td>
+<td>茉莉花茶 + 芦荟 + 三分糖</td>
+<td>¥2.7</td>
+<td>¥9</td>
+<td>研发 ¥280 · 口碑 2.6★</td>
+</tr>
+<tr>
+<td>抹茶芝士</td>
+<td>抹茶 + 芝士奶盖 + 五分糖</td>
+<td>¥5</td>
+<td>¥16</td>
+<td>研发 ¥420 · 口碑 3.3★</td>
+</tr>
+</tbody>
+</table>
+<p><strong>季节限定 · 8 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>樱花乌龙冻</td>
+<td>乌龙 + 樱花冻 + 五分糖</td>
+<td>¥3</td>
+<td>¥10</td>
+<td>仅春季可研发 ¥160 · 口碑 1.4★</td>
+</tr>
+<tr>
+<td>樱雪茉莉</td>
+<td>茉莉花茶 + 樱花冻 + 三分糖</td>
+<td>¥3.1</td>
+<td>¥10</td>
+<td>仅春季可研发 ¥180 · 口碑 1.5★</td>
+</tr>
+<tr>
+<td>杨梅冰萃</td>
+<td>冷萃茶 + 杨梅 + 五分糖</td>
+<td>¥4.3</td>
+<td>¥14</td>
+<td>仅夏季可研发 ¥240 · 口碑 2.0★</td>
+</tr>
+<tr>
+<td>杨梅绿茶</td>
+<td>绿茶 + 杨梅 + 五分糖</td>
+<td>¥2.7</td>
+<td>¥9</td>
+<td>仅夏季可研发 ¥200 · 口碑 1.8★</td>
+</tr>
+<tr>
+<td>栗子乌龙</td>
+<td>乌龙 + 栗子泥 + 五分糖</td>
+<td>¥2.9</td>
+<td>¥9.5</td>
+<td>仅秋季可研发 ¥220 · 口碑 2.2★</td>
+</tr>
+<tr>
+<td>栗子炭焙奶茶</td>
+<td>炭焙茶 + 栗子泥 + 五分糖</td>
+<td>¥3.7</td>
+<td>¥12</td>
+<td>仅秋季可研发 ¥260 · 口碑 2.4★</td>
+</tr>
+<tr>
+<td>烤梨红茶</td>
+<td>红茶 + 烤梨 + 七分糖</td>
+<td>¥2.8</td>
+<td>¥9</td>
+<td>仅冬季可研发 ¥220 · 口碑 2.2★</td>
+</tr>
+<tr>
+<td>烤梨普洱</td>
+<td>普洱 + 烤梨 + 三分糖</td>
+<td>¥3.5</td>
+<td>¥11.5</td>
+<td>仅冬季可研发 ¥240 · 口碑 2.3★</td>
+</tr>
+</tbody>
+</table>
+<p><strong>地段自带 · 5 款</strong></p>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>茶底 + 配料 + 糖度</th>
+<th>成本</th>
+<th>推荐价</th>
+<th>解锁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>校门口·蜜桃椰椰</td>
+<td>蜜桃乌龙 + 椰果 + 七分糖</td>
+<td>¥3.4</td>
+<td>¥11</td>
+<td>开「校门口」店自动获得</td>
+</tr>
+<tr>
+<td>写字楼·清醒冷萃</td>
+<td>冷萃茶 + 寒天晶球 + 无糖</td>
+<td>¥3.8</td>
+<td>¥12.5</td>
+<td>开「写字楼」店自动获得</td>
+</tr>
+<tr>
+<td>夜市·炭焙厚芝士</td>
+<td>炭焙茶 + 芝士奶盖 + 五分糖</td>
+<td>¥4.3</td>
+<td>¥14</td>
+<td>开「夜市」店自动获得</td>
+</tr>
+<tr>
+<td>河畔·桂花鲜奶</td>
+<td>桂花乌龙 + 鲜奶 + 三分糖</td>
+<td>¥4</td>
+<td>¥13</td>
+<td>开「码头」店自动获得</td>
+</tr>
+<tr>
+<td>候车·清醒燕麦</td>
+<td>冷萃茶 + 燕麦 + 三分糖</td>
+<td>¥3.8</td>
+<td>¥12.5</td>
+<td>开「高铁站」店自动获得</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>52 个组合互不重复（数据校验脚本可查）。推荐价随成本 3.2 倍生成，因此高成本配方（抹茶、冷萃、芝士）天然客单价更高。</p>
+</blockquote>
+<h3>2.5 客群（6 类）</h3>
+<table>
+<thead>
+<tr>
+<th>客群</th>
+<th>基础耐心</th>
+<th>小费系数</th>
+<th>偏好</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学生</td>
+<td>24 秒</td>
+<td>×1.0</td>
+<td>偏甜、珍珠/椰果/布丁/麻薯；价格敏感；不太喝低糖</td>
+</tr>
+<tr>
+<td>上班族</td>
+<td>17 秒</td>
+<td>×1.5</td>
+<td>低糖、清爽提神（冷萃/抹茶/白茶）；耐心最短、小费最高</td>
+</tr>
+<tr>
+<td>街坊长辈</td>
+<td>32 秒</td>
+<td>×0.8</td>
+<td>传统茶底、无糖/三分糖、仙草/燕麦/红豆/芦荟；耐心最长、小费最低</td>
+</tr>
+<tr>
+<td>小朋友</td>
+<td>20 秒</td>
+<td>×0.6</td>
+<td>全糖、布丁/麻薯/珍珠类；对低糖反感</td>
+</tr>
+<tr>
+<td>夜猫子</td>
+<td>22 秒</td>
+<td>×1.2</td>
+<td>重口、芝士/寒天/珍珠、高糖</td>
+</tr>
+<tr>
+<td>游客</td>
+<td>28 秒</td>
+<td>×1.4</td>
+<td>花香、颜值、季节限定与桂花冻/奶盖</td>
+</tr>
+</tbody>
+</table>
+<h2>2.6 天气与季节</h2>
+<table>
+<thead>
+<tr>
+<th>天气</th>
+<th>图标</th>
+<th>客流倍率</th>
+<th>常见季节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>晴</td>
+<td>☀️</td>
+<td>×1.00</td>
+<td>四季</td>
+</tr>
+<tr>
+<td>多云</td>
+<td>⛅</td>
+<td>×1.00</td>
+<td>四季</td>
+</tr>
+<tr>
+<td>微风</td>
+<td>🍃</td>
+<td>×1.06</td>
+<td>春/秋</td>
+</tr>
+<tr>
+<td>小雨</td>
+<td>🌧️</td>
+<td>×0.86</td>
+<td>四季</td>
+</tr>
+<tr>
+<td>热浪</td>
+<td>🔥</td>
+<td>×1.12</td>
+<td>夏</td>
+</tr>
+<tr>
+<td>降温</td>
+<td>🧣</td>
+<td>×0.90</td>
+<td>冬</td>
+</tr>
+</tbody>
+</table>
+<p>季节：春（3–5 月）×1 · 夏（6–8 月）×1.14 · 秋（9–11 月）×1.04 · 冬（12–2 月）×0.88。换季时过季配料清仓，季节限定配方只在当季可研发、可上架、可买料。</p>
+<h3>2.7 节日（13 个）</h3>
+<table>
+<thead>
+<tr>
+<th>日期</th>
+<th>节日</th>
+<th>客流倍率</th>
+<th>客群加权</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1月1日</td>
+<td>🎊 元旦</td>
+<td>×1.40</td>
+<td>—</td>
+<td>新年第一天，街上全是出来逛的人。</td>
+</tr>
+<tr>
+<td>1月28日</td>
+<td>🧧 春节</td>
+<td>×1.55</td>
+<td>街坊长辈 ×1.5、小朋友 ×2</td>
+<td>走亲访友的日子，店门口都排起队。</td>
+</tr>
+<tr>
+<td>2月5日</td>
+<td>🏮 元宵</td>
+<td>×1.30</td>
+<td>游客 ×1.5</td>
+<td>灯会散了，来一杯热的再回家。</td>
+</tr>
+<tr>
+<td>2月14日</td>
+<td>💝 情人节</td>
+<td>×1.40</td>
+<td>游客 ×1.6、学生 ×1.3</td>
+<td>小情侣成双成对，甜的要双份。</td>
+</tr>
+<tr>
+<td>3月20日</td>
+<td>🍵 春分茶会</td>
+<td>×1.30</td>
+<td>街坊长辈 ×1.6</td>
+<td>新茶上市，街坊们来尝个鲜。</td>
+</tr>
+<tr>
+<td>5月5日</td>
+<td>🌾 端午</td>
+<td>×1.30</td>
+<td>街坊长辈 ×1.4、上班族 ×1.2</td>
+<td>粽香满街，解腻的茶最好卖。</td>
+</tr>
+<tr>
+<td>6月1日</td>
+<td>🎈 儿童节</td>
+<td>×1.30</td>
+<td>小朋友 ×6</td>
+<td>小朋友的最大节日，甜的统统卖光。</td>
+</tr>
+<tr>
+<td>7月7日</td>
+<td>🌌 七夕</td>
+<td>×1.40</td>
+<td>游客 ×1.6、学生 ×1.2</td>
+<td>河堤上有灯，手牵手的人特别多。</td>
+</tr>
+<tr>
+<td>8月15日</td>
+<td>🌕 中秋</td>
+<td>×1.50</td>
+<td>游客 ×1.5、街坊长辈 ×1.3</td>
+<td>月圆人圆，送杯茶也是心意。</td>
+</tr>
+<tr>
+<td>9月9日</td>
+<td>🌼 重阳</td>
+<td>×1.25</td>
+<td>街坊长辈 ×2.2</td>
+<td>登高敬老的节日，长辈们结伴而来。</td>
+</tr>
+<tr>
+<td>10月1日</td>
+<td>🇨🇳 国庆</td>
+<td>×1.50</td>
+<td>游客 ×1.6</td>
+<td>长假第一天，整条街挤得水泄不通。</td>
+</tr>
+<tr>
+<td>12月22日</td>
+<td>🥟 冬至</td>
+<td>×1.30</td>
+<td>街坊长辈 ×1.4</td>
+<td>天最短的一天，热茶最暖心。</td>
+</tr>
+<tr>
+<td>12月31日</td>
+<td>🎆 跨年</td>
+<td>×1.45</td>
+<td>夜猫子 ×2.2、学生 ×1.2</td>
+<td>跨年夜，年轻人要熬到零点。</td>
+</tr>
+</tbody>
+</table>
+<h3>2.8 装修（14 件，效果按店累计）</h3>
+<table>
+<thead>
+<tr>
+<th>装饰</th>
+<th>价格</th>
+<th>效果</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>💡 暖光吊灯</td>
+<td>¥180</td>
+<td>耐心 +15%</td>
+<td>昏黄的光落在杯壁上，等人也不那么急了。</td>
+</tr>
+<tr>
+<td>🪵 原木吧台</td>
+<td>¥260</td>
+<td>售价容忍 +8%</td>
+<td>厚实的原木台面，贵一点也显得有道理。</td>
+</tr>
+<tr>
+<td>🌿 绿植墙</td>
+<td>¥300</td>
+<td>客流 +8%</td>
+<td>一整面墙的绿，路过的人忍不住多看两眼。</td>
+</tr>
+<tr>
+<td>📋 手写菜单板</td>
+<td>¥200</td>
+<td>售价容忍 +5%、口碑获取 +10%</td>
+<td>粉笔字写得歪歪扭扭，反而有人情味。</td>
+</tr>
+<tr>
+<td>🪟 窗边木桌椅</td>
+<td>¥420</td>
+<td>客流 +10%、耐心 +8%</td>
+<td>坐下来慢慢喝的人，成了店里的风景。</td>
+</tr>
+<tr>
+<td>🏺 青瓷茶罐架</td>
+<td>¥360</td>
+<td>口碑获取 +20%</td>
+<td>一排青瓷罐，看着就知道茶是认真选的。</td>
+</tr>
+<tr>
+<td>🎵 留声机</td>
+<td>¥520</td>
+<td>耐心 +18%</td>
+<td>老唱片转呀转，等待变成了一件小事。</td>
+</tr>
+<tr>
+<td>🎋 竹帘隔断</td>
+<td>¥480</td>
+<td>耐心 +10%、客流 +4%</td>
+<td>竹帘半卷，店里多了几分清静。</td>
+</tr>
+<tr>
+<td>🏮 小院灯笼</td>
+<td>¥380</td>
+<td>客流 +8%、小费 +5%</td>
+<td>傍晚一点亮，整条巷子都知道店还开着。</td>
+</tr>
+<tr>
+<td>🧾 手绘杯套</td>
+<td>¥240</td>
+<td>小费 +15%</td>
+<td>每只杯套上都画了一只猫，客人舍不得扔。</td>
+</tr>
+<tr>
+<td>💐 四季花艺</td>
+<td>¥280</td>
+<td>客流 +6%、口碑获取 +10%</td>
+<td>隔壁阿蘅送来的当季花，插在粗陶瓶里。</td>
+</tr>
+<tr>
+<td>🪧 门头木匾</td>
+<td>¥600</td>
+<td>客流 +14%</td>
+<td>请陈老师题的匾，墨色饱满，老远就能看见。</td>
+</tr>
+<tr>
+<td>🐱 招财猫</td>
+<td>¥666</td>
+<td>小费 +20%</td>
+<td>不知谁送的，爪子一摇一摇，硬币就多了一点。</td>
+</tr>
+<tr>
+<td>🖼️ 熟客留影墙</td>
+<td>¥700</td>
+<td>熟客率 +25%、口碑获取 +10%</td>
+<td>一面墙贴满了熟客的拍立得，谁来了都要找找自己。</td>
+</tr>
+</tbody>
+</table>
+<p>全买齐：客流 +50%、耐心 +51%、售价容忍 +13%、口碑获取 +50%、小费 +40%、熟客率 +25%。</p>
+<h3>2.9 员工（10 位候选）</h3>
+<table>
+<thead>
+<tr>
+<th>员工</th>
+<th>定位</th>
+<th>星级</th>
+<th>出杯间隔</th>
+<th>准确率</th>
+<th>日薪</th>
+<th>雇用费</th>
+<th>口碑门槛</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小鹿</td>
+<td>兼职大学生</td>
+<td>★</td>
+<td>15.0 秒</td>
+<td>82%</td>
+<td>¥18</td>
+<td>¥60</td>
+<td>无</td>
+<td>手脚轻快，偶尔走神。</td>
+</tr>
+<tr>
+<td>阿梅</td>
+<td>麻利阿姨</td>
+<td>★</td>
+<td>14.0 秒</td>
+<td>85%</td>
+<td>¥22</td>
+<td>¥80</td>
+<td>无</td>
+<td>街坊出身，记性好，熟客都认得。</td>
+</tr>
+<tr>
+<td>阿凯</td>
+<td>茶饮科班</td>
+<td>★★</td>
+<td>12.0 秒</td>
+<td>90%</td>
+<td>¥32</td>
+<td>¥160</td>
+<td>1.5★</td>
+<td>摇茶有章法，出杯不慌。</td>
+</tr>
+<tr>
+<td>静姐</td>
+<td>前奶茶店员</td>
+<td>★★</td>
+<td>11.0 秒</td>
+<td>91%</td>
+<td>¥36</td>
+<td>¥200</td>
+<td>2.0★</td>
+<td>出杯稳，话不多。</td>
+</tr>
+<tr>
+<td>七七</td>
+<td>夜班兼职</td>
+<td>★★</td>
+<td>11.5 秒</td>
+<td>88%</td>
+<td>¥34</td>
+<td>¥180</td>
+<td>1.8★</td>
+<td>夜猫子，越晚越精神。</td>
+</tr>
+<tr>
+<td>阿福</td>
+<td>店长型</td>
+<td>★★</td>
+<td>12.0 秒</td>
+<td>92%</td>
+<td>¥42</td>
+<td>¥260</td>
+<td>2.0★</td>
+<td>天生适合守店，当店长最合适。</td>
+</tr>
+<tr>
+<td>阿墨</td>
+<td>全能帮手</td>
+<td>★★</td>
+<td>12.5 秒</td>
+<td>93%</td>
+<td>¥40</td>
+<td>¥240</td>
+<td>2.2★</td>
+<td>样样都能顶，店长也能当。</td>
+</tr>
+<tr>
+<td>老潘</td>
+<td>老茶师</td>
+<td>★★★</td>
+<td>9.5 秒</td>
+<td>95%</td>
+<td>¥50</td>
+<td>¥380</td>
+<td>2.6★</td>
+<td>三十年茶龄，一闻就知道火候。</td>
+</tr>
+<tr>
+<td>小枫</td>
+<td>茶艺师</td>
+<td>★★★</td>
+<td>8.5 秒</td>
+<td>96%</td>
+<td>¥58</td>
+<td>¥480</td>
+<td>3.0★</td>
+<td>手比脑子快，出杯像流水。</td>
+</tr>
+<tr>
+<td>蓉蓉</td>
+<td>店长型</td>
+<td>★★★</td>
+<td>10.0 秒</td>
+<td>95%</td>
+<td>¥60</td>
+<td>¥520</td>
+<td>3.2★</td>
+<td>走过三个城市的分店，气场很稳。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>培训：Lv1→2 ¥100，Lv2→3 ¥260；每级出杯间隔 ×0.85、准确率 +3%（上限 98%）、日薪 ×1.2。</li>
+<li>店长：每个分店 1 位，<strong>店长加成 = 1.10 + 星级×0.05 + (等级−1)×0.03</strong>（星级 1/2/3 → 1.15 / 1.20 / 1.25，再加培训）。没有店长的分店只有 0.45 倍客流。</li>
+<li>店员在<strong>当前驻店</strong>营业时自动从队尾接单（每店槽位 = 1 + 店铺等级）。</li>
+</ul>
+<h3>2.10 地段与分店（6 处）</h3>
+<table>
+<thead>
+<tr>
+<th>地段</th>
+<th>开店费</th>
+<th>口碑门槛</th>
+<th>日租</th>
+<th>基础客流</th>
+<th>耐心系数</th>
+<th>小费系数</th>
+<th>自带配方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>巷口老槐树下</td>
+<td>¥0</td>
+<td>—</td>
+<td>¥20</td>
+<td>12</td>
+<td>×1.00</td>
+<td>×1.00</td>
+<td>—</td>
+</tr>
+<tr>
+<td>一中校门口</td>
+<td>¥1500</td>
+<td>1.6★</td>
+<td>¥35</td>
+<td>20</td>
+<td>×0.88</td>
+<td>×0.90</td>
+<td>校门口·蜜桃椰椰</td>
+</tr>
+<tr>
+<td>云杉写字楼大堂</td>
+<td>¥4200</td>
+<td>2.4★</td>
+<td>¥80</td>
+<td>26</td>
+<td>×0.66</td>
+<td>×1.35</td>
+<td>写字楼·清醒冷萃</td>
+</tr>
+<tr>
+<td>老城墙夜市</td>
+<td>¥8000</td>
+<td>3.0★</td>
+<td>¥120</td>
+<td>34</td>
+<td>×1.00</td>
+<td>×1.15</td>
+<td>夜市·炭焙厚芝士</td>
+</tr>
+<tr>
+<td>河畔游客码头</td>
+<td>¥15000</td>
+<td>3.5★</td>
+<td>¥200</td>
+<td>40</td>
+<td>×1.05</td>
+<td>×1.30</td>
+<td>河畔·桂花鲜奶</td>
+</tr>
+<tr>
+<td>高铁站候车厅</td>
+<td>¥26000</td>
+<td>4.0★</td>
+<td>¥320</td>
+<td>52</td>
+<td>×0.55</td>
+<td>×0.85</td>
+<td>候车·清醒燕麦</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>巷口老槐树下</strong>：老槐树底下的第一间店，街坊、学生、放学的小孩都从门口过。（客群：学生 28%、上班族 12%、街坊长辈 30%、小朋友 15%、夜猫子 5%、游客 10%）</li>
+<li><strong>一中校门口</strong>：放学铃一响，人流像开闸。学生党多，但耐心短。（客群：学生 58%、上班族 4%、街坊长辈 8%、小朋友 14%、夜猫子 6%、游客 10%）</li>
+<li><strong>云杉写字楼大堂</strong>：早高峰的白领排队像打卡。客单价高，但没人愿意等。（客群：学生 5%、上班族 60%、街坊长辈 5%、夜猫子 15%、游客 15%）</li>
+<li><strong>老城墙夜市</strong>：灯笼一亮，城墙根下全是夜猫子。重口、芝士、越甜越好卖。（客群：学生 20%、上班族 10%、街坊长辈 5%、小朋友 5%、夜猫子 42%、游客 18%）</li>
+<li><strong>河畔游客码头</strong>：游船靠岸，游客举着手机找「有味道的小店」。限定款最好卖。（客群：学生 14%、上班族 5%、街坊长辈 10%、小朋友 10%、夜猫子 11%、游客 50%）</li>
+<li><strong>高铁站候车厅</strong>：人山人海，脚步不停。量最大，但几乎没人肯等超过十秒。（客群：学生 16%、上班族 25%、街坊长辈 10%、小朋友 6%、夜猫子 15%、游客 28%）</li>
+</ul>
+<p><strong>分店经营规则</strong>：必须指派一位非店长的员工当店长才能开店；分店不管理库存/单价，按「主轴偏好」自动选 (3 + 等级−1) 款当日可售配方（按 客群契合 × 主轴得分 排序），平均成本、平均推荐价结算；每天打烊时把「杯数×（均价−均成本）− 工资 − 租金」计入净利；店内员工的工资和租金都在分店账里扣除。玩家可在「分店」面板随时切换驻店。</p>
+<p><strong>店铺扩建</strong>：Lv1→2 ¥900、Lv2→3 ¥2800；每级 菜单槽位 +2（4→6→8）、员工槽位 +1（2→3→4）、客流 ×1.12（累乘）。</p>
+<h3>2.11 熟客与故事图鉴（10 人 × 4 段）</h3>
+<table>
+<thead>
+<tr>
+<th>熟客</th>
+<th>身份</th>
+<th>常驻</th>
+<th>出现日</th>
+<th>出现率</th>
+<th>老样子</th>
+<th>四段故事（解锁招待次数）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>林阿婆（林素珍）</td>
+<td>退休茶厂女工 · 68 岁</td>
+<td>巷口</td>
+<td>第 1 天起</td>
+<td>50%</td>
+<td>普洱仙草</td>
+<td>1段「无糖的老规矩」(1) · 2段「茶厂的旧事」(4) · 3段「那把空椅子」(8) · 4段「一罐旧茶」(13)</td>
+</tr>
+<tr>
+<td>小满</td>
+<td>高三学生 · 17 岁</td>
+<td>校门口</td>
+<td>第 1 天起</td>
+<td>50%</td>
+<td>晨露茉莉</td>
+<td>1段「放学的第一杯」(1) · 2段「草稿纸背面」(4) · 3段「模考之后」(8) · 4段「北方的信」(13)</td>
+</tr>
+<tr>
+<td>阿蘅</td>
+<td>花店老板娘 · 32 岁</td>
+<td>巷口</td>
+<td>第 2 天起</td>
+<td>50%</td>
+<td>桂花冻乌龙</td>
+<td>1段「隔壁的花香」(1) · 2段「花与茶」(4) · 3段「梅雨季」(8) · 4段「窗台上的花」(13)</td>
+</tr>
+<tr>
+<td>陈老师（陈守拙）</td>
+<td>退休语文老师 · 58 岁</td>
+<td>巷口</td>
+<td>第 3 天起</td>
+<td>45%</td>
+<td>山野乌龙</td>
+<td>1段「午后的读书人」(1) · 2段「作文本」(4) · 3段「粉笔灰」(8) · 4段「一叶知时」(13)</td>
+</tr>
+<tr>
+<td>豆豆</td>
+<td>小学生 · 8 岁</td>
+<td>巷口</td>
+<td>第 4 天起</td>
+<td>45%</td>
+<td>红茶布丁</td>
+<td>1段「踮着脚点单」(1) · 2段「妈妈的秘密」(4) · 3段「撒了一地硬币」(8) · 4段「小帮手」(13)</td>
+</tr>
+<tr>
+<td>老周（周建国）</td>
+<td>外卖骑手 · 45 岁</td>
+<td>夜市</td>
+<td>第 5 天起</td>
+<td>50%</td>
+<td>古早红茶</td>
+<td>1段「五分钟的歇脚」(1) · 2段「后座的旧照片」(4) · 3段「视频通话」(8) · 4段「暑假」(13)</td>
+</tr>
+<tr>
+<td>老顾（顾长风）</td>
+<td>修表匠 · 61 岁</td>
+<td>巷口</td>
+<td>第 6 天起</td>
+<td>45%</td>
+<td>白茶芦荟</td>
+<td>1段「对时间的人」(1) · 2段「修不完的表」(4) · 3段「老花镜」(8) · 4段「滴答声」(13)</td>
+</tr>
+<tr>
+<td>阿哲（许哲）</td>
+<td>程序员 · 29 岁</td>
+<td>写字楼</td>
+<td>第 7 天起</td>
+<td>50%</td>
+<td>冷萃寒天</td>
+<td>1段「十点半的冷萃」(1) · 2段「芋圆殿下」(4) · 3段「上线前夜」(8) · 4段「带薪休假」(13)</td>
+</tr>
+<tr>
+<td>小姜（姜糖）</td>
+<td>夜班护士 · 26 岁</td>
+<td>写字楼</td>
+<td>第 9 天起</td>
+<td>45%</td>
+<td>抹茶奶盖</td>
+<td>1段「早晨七点」(1) · 2段「十三床」(4) · 3段「熬过来了」(8) · 4段「一杯「出院」」(13)</td>
+</tr>
+<tr>
+<td>阿鹤（鹤鸣）</td>
+<td>街头歌手 · 24 岁</td>
+<td>码头</td>
+<td>第 11 天起</td>
+<td>50%</td>
+<td>蜜桃乌龙冻</td>
+<td>1段「河堤上的吉他」(1) · 2段「唱给路灯听」(4) · 3段「第一排」(8) · 4段「街角起风」(13)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>熟客只在<strong>与常驻地段相同</strong>的店出现，且必须：当天上架了他的老样子、库存够 1 杯、当天随机通过出现率（受装修「熟客率」加成）。</li>
+<li>熟客耐心 ×1.35、小费 ×1.3；做对「老样子」= 招待 +1。</li>
+<li>累计招待达到 1 / 4 / 8 / 13 次依次解锁第 1–4 段故事；每解锁一段：钱 +20/40/70/120，口碑 +0.03/0.05/0.06/0.08，打烊页出现「今天的新故事」。</li>
+<li>四段听完成为「老友」：仍会来（出现率 28%），小费仍 ×1.3。</li>
+</ul>
+<blockquote>
+<p>故事全文在游戏内「熟客图鉴」里，标题见上表。写得暖暖的，别错过林阿婆的茶罐和阿鹤的《街角起风》哦。</p>
+</blockquote>
+<h3>2.12 每日任务（3 个 / 天）</h3>
+<p>第 1 个固定是「出杯 N 杯」，第 2 个固定是「快速出杯 N 次」，第 3 个在 5 种类型里轮换（按天与驻店）。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>目标（F = 预测客流）</th>
+<th>奖励</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>出杯</td>
+<td>max(5, round(F×0.65))</td>
+<td>20 + 目标×2.6</td>
+<td>正确递出即 +1</td>
+</tr>
+<tr>
+<td>快速出杯</td>
+<td>max(3, round(F×0.32))</td>
+<td>25 + 目标×3.2</td>
+<td>客人剩余耐心 &gt; 55% 时递出</td>
+</tr>
+<tr>
+<td>最高连击</td>
+<td>5 + min(18, floor(天数/4)×2)</td>
+<td>40 + 天数×1.6</td>
+<td>记录当日最高连击</td>
+</tr>
+<tr>
+<td>营业额</td>
+<td>ceil(F × 菜单均价 × 0.7 / 10)×10</td>
+<td>30 + 目标×0.12</td>
+<td>含小费的当日营业额</td>
+</tr>
+<tr>
+<td>卖出指定款</td>
+<td>max(2, round(F×0.25))</td>
+<td>30 + 目标×5</td>
+<td>自动挑菜单里最高阶的一款</td>
+</tr>
+<tr>
+<td>零失误出杯</td>
+<td>max(4, round(F×0.4))</td>
+<td>30 + 目标×3.5</td>
+<td>一旦有任何失误/员工失手，进度冻结</td>
+</tr>
+<tr>
+<td>招待熟客</td>
+<td>2</td>
+<td>60 + 天数×2</td>
+<td>仅当本店有可来的熟客时才会出现</td>
+</tr>
+</tbody>
+</table>
+<p>每个任务完成奖励口碑 +0.025（熟客任务 +0.04），打烊时自动结算、无需手动领取。</p>
+<h3>2.13 成就（37 个）</h3>
+<table>
+<thead>
+<tr>
+<th>成就</th>
+<th>条件</th>
+<th>奖励</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🍵 第一杯</td>
+<td>卖出第一杯茶</td>
+<td>+¥10</td>
+</tr>
+<tr>
+<td>🎉 开张大吉</td>
+<td>完整营业一天</td>
+<td>+¥20</td>
+</tr>
+<tr>
+<td>🥤 小有名气</td>
+<td>累计出杯 100 杯</td>
+<td>+¥50</td>
+</tr>
+<tr>
+<td>📣 口口相传</td>
+<td>累计出杯 500 杯</td>
+<td>+¥120</td>
+</tr>
+<tr>
+<td>🏆 一条街的招牌</td>
+<td>累计出杯 2000 杯</td>
+<td>+¥300</td>
+</tr>
+<tr>
+<td>🌆 城市传说</td>
+<td>累计出杯 5000 杯</td>
+<td>+¥800</td>
+</tr>
+<tr>
+<td>💰 日进三百</td>
+<td>单日营业额 ≥ 300</td>
+<td>+¥50</td>
+</tr>
+<tr>
+<td>💎 日进八百</td>
+<td>单日营业额 ≥ 800</td>
+<td>+¥120</td>
+</tr>
+<tr>
+<td>👑 日进两千</td>
+<td>单日营业额 ≥ 2000</td>
+<td>+¥300</td>
+</tr>
+<tr>
+<td>⭐ 两颗星</td>
+<td>口碑达到 2.0★</td>
+<td>+¥40</td>
+</tr>
+<tr>
+<td>🌟 三颗星</td>
+<td>口碑达到 3.0★</td>
+<td>+¥80</td>
+</tr>
+<tr>
+<td>✨ 四颗星</td>
+<td>口碑达到 4.0★</td>
+<td>+¥150</td>
+</tr>
+<tr>
+<td>🌠 五星名店</td>
+<td>口碑达到 5.0★</td>
+<td>+¥300</td>
+</tr>
+<tr>
+<td>🏠 第二间店</td>
+<td>拥有 2 家门店</td>
+<td>+¥100</td>
+</tr>
+<tr>
+<td>🏘️ 三店连锁</td>
+<td>拥有 3 家门店</td>
+<td>+¥200</td>
+</tr>
+<tr>
+<td>🏙️ 五店连锁</td>
+<td>拥有 5 家门店</td>
+<td>+¥400</td>
+</tr>
+<tr>
+<td>🗺️ 六店成行</td>
+<td>六处地段全部开店</td>
+<td>+¥1000</td>
+</tr>
+<tr>
+<td>🔥 手感来了</td>
+<td>最高连击达到 10</td>
+<td>+¥40</td>
+</tr>
+<tr>
+<td>⚡ 停不下来</td>
+<td>最高连击达到 20</td>
+<td>+¥100</td>
+</tr>
+<tr>
+<td>🌈 茶神附体</td>
+<td>最高连击达到 35</td>
+<td>+¥250</td>
+</tr>
+<tr>
+<td>🤝 第一位熟客</td>
+<td>解锁任意一位熟客的故事</td>
+<td>+¥30</td>
+</tr>
+<tr>
+<td>💚 老朋友</td>
+<td>3 位熟客的故事全部听完</td>
+<td>+¥150</td>
+</tr>
+<tr>
+<td>🏡 街坊都是老朋友</td>
+<td>10 位熟客的故事全部听完</td>
+<td>+¥500</td>
+</tr>
+<tr>
+<td>📖 菜单渐丰</td>
+<td>掌握 10 个配方</td>
+<td>+¥40</td>
+</tr>
+<tr>
+<td>📚 半本茶谱</td>
+<td>掌握 25 个配方</td>
+<td>+¥100</td>
+</tr>
+<tr>
+<td>🎓 茶谱大成</td>
+<td>掌握 45 个配方</td>
+<td>+¥250</td>
+</tr>
+<tr>
+<td>🪑 有模有样</td>
+<td>任意一间店买 5 件装饰</td>
+<td>+¥80</td>
+</tr>
+<tr>
+<td>🖼️ 样板小店</td>
+<td>同一间店集齐 14 件装饰</td>
+<td>+¥300</td>
+</tr>
+<tr>
+<td>👥 小团队</td>
+<td>同时雇用 3 名员工</td>
+<td>+¥100</td>
+</tr>
+<tr>
+<td>🍃 四季轮转</td>
+<td>经营过春夏秋冬四个季节</td>
+<td>+¥100</td>
+</tr>
+<tr>
+<td>🎆 过节啦</td>
+<td>度过 5 个节日</td>
+<td>+¥120</td>
+</tr>
+<tr>
+<td>📅 一周不歇</td>
+<td>营业满 7 天</td>
+<td>+¥60</td>
+</tr>
+<tr>
+<td>🌕 满月</td>
+<td>营业满 30 天</td>
+<td>+¥200</td>
+</tr>
+<tr>
+<td>🎋 百日老店</td>
+<td>营业满 100 天</td>
+<td>+¥500</td>
+</tr>
+<tr>
+<td>🏦 万元户</td>
+<td>存款达到 10000</td>
+<td>+¥200</td>
+</tr>
+<tr>
+<td>💼 五万积蓄</td>
+<td>存款达到 50000</td>
+<td>+¥500</td>
+</tr>
+<tr>
+<td>✅ 零差评的一天</td>
+<td>单日 0 失误 0 流失且出杯 ≥ 8</td>
+<td>+¥60</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. 数值设计</h2>
+<h3>3.1 关键公式</h3>
+<p><strong>① 单杯成本 / 推荐价</strong>
+- 成本 = 茶底成本 + 配料成本
+- 推荐价 = ceil(成本 × 3.2 × 2) / 2（向上取整到 0.5）</p>
+<p><strong>② 售价系数（priceFactor，卖得贵还是便宜）</strong></p>
+<table>
+<thead>
+<tr>
+<th>售价 / 推荐价</th>
+<th>≤0.85</th>
+<th>≤1.00</th>
+<th>≤1.15</th>
+<th>≤1.30</th>
+<th>≤1.50</th>
+<th>&gt;1.50</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客流系数</td>
+<td>×1.18</td>
+<td>×1.05</td>
+<td>×0.95</td>
+<td>×0.70</td>
+<td>×0.40</td>
+<td>×0.15</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>耐心：&gt; 1.15 倍 → ×0.85；≤ 0.85 倍 → ×1.05；其余 ×1.0</li>
+<li>可调价范围：成本 × 1.5 ～ 推荐价 × 2.5（0.5 步进）</li>
+</ul>
+<p><strong>③ 吸引力 appeal（0.25–1.5，基准 0.8）</strong>：按「糖度 + 茶底 + 配料」对六类客群加/减分。例：长辈看无糖 +0.5、三分糖 +0.4、全糖 −0.4；传统茶底 +0.25、仙草/燕麦/红豆/芦荟 +0.25；上班族看冷萃/抹茶/白茶 +0.25、无糖 +0.3；小朋友看全糖 +0.5、布丁/麻薯/珍珠 +0.3；游客看到季节小料 +0.25、季节限定再 +0.2。</p>
+<p><strong>④ 客流预测</strong>
+- 需求 D = 地段基础客流 × 天气 × 季节 × 节日 × 口碑系数(0.75 + 0.35×口碑) × (1 + 装修客流%) × (1 + 0.12×(店等级−1)) × 菜单平均售价系数
+- 预测区间：round(D×0.88) ～ round(D×1.12)，<strong>上限 40 人/店/天</strong>
+- 开场实际人数 N = min(40, max(熟客数, round(D × rand(0.90, 1.10))))
+- 营业时长 T = min(116, 24 + 2.6×N) 秒；客人到达时间均匀分布（带抖动，按 N 排序后依次到场）</p>
+<p><strong>⑤ 客人点单与耐心</strong>
+- 客群按「地段权重 × 节日加权」抽取；点单权重 = appeal(配方, 客群) × priceFactor
+- 耐心 P = 客群基础耐心 × 地段耐心系数 × (1 + 装修耐心%) × (熟客 ? 1.35) × 售价耐心系数 × rand(0.92, 1.08)</p>
+<p><strong>⑥ 收入与小费</strong>
+- 实收 = 售价；小费 = 售价 × (0.06 + 0.06×快速 + min(0.05, 连击×0.004)) × 客群小费系数 × 地段小费系数 × (熟客 ? 1.3) × (1 + 装修小费%)；员工出杯 ×0.5；四舍五入到 0.5</p>
+<p><strong>⑦ 口碑（0.5–5.0 星，3 位小数）</strong></p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>口碑变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正确出杯</td>
+<td>+0.003 × (1 + 装修口碑%)</td>
+</tr>
+<tr>
+<td>快速出杯</td>
+<td>额外 +0.001</td>
+</tr>
+<tr>
+<td>任务完成</td>
+<td>+0.025（熟客任务 +0.04）</td>
+</tr>
+<tr>
+<td>零差评日（0 失误 0 走人 0 售罄 且出杯 ≥ 5）</td>
+<td>+0.03</td>
+</tr>
+<tr>
+<td>熟客故事 1 / 2 / 3 / 4 段</td>
+<td>+0.03 / +0.05 / +0.06 / +0.08</td>
+</tr>
+<tr>
+<td>做错</td>
+<td>−0.03</td>
+</tr>
+<tr>
+<td>员工失手</td>
+<td>−0.015</td>
+</tr>
+<tr>
+<td>售罄致歉</td>
+<td>−0.015</td>
+</tr>
+<tr>
+<td>等不及走人</td>
+<td>−0.04</td>
+</tr>
+</tbody>
+</table>
+<p>口碑 → 客流系数 = 0.75 + 0.35 × 口碑（1★→1.10，3★→1.80，5★→2.50）。</p>
+<p><strong>⑧ 分店（被动经营）</strong>
+- 需求 = 地段基础客流 × 天气 × 季节 × 节日 × 口碑系数 × (1+装修客流%) × (1+0.12×(等级−1)) × clamp(0.5+契合度×0.55, 0.5, 1.25) × 店长系数
+- 契合度 = 各客群权重 × 自动菜单对该客群的平均 appeal
+- 自动菜单 = 当日可售配方按「客群契合 × 主轴得分」排序取 3 + (等级−1) 款；主轴得分：经典/甜系/清爽/奶香/季节 各有一套 0.7～2.7 的加分规则
+- 产能 = Σ(22 + 星级×6 + (等级−1)×5) 杯/天（星级 1/2/3 → 28/34/40 杯）
+- 杯数 = min(round(需求), round(产能))；营收 = 杯数×均价，成本 = 杯数×均成本；净利 = 营收 − 成本 − 工资 − 租金</p>
+<p><strong>⑨ 其他</strong>
+- 隔夜损耗：易损耗配料的库存 floor(库存 × 0.15)
+- 应急周转：开新一天时钱 &lt; ¥20 → 街坊借 ¥50（不还）
+- 开场赠送：钱 ¥200、口碑 1.0★、赠料（见 1.5）、初始菜单 4 款（晨露茉莉 / 古早红茶 / 山野乌龙 / 桂香奶盖），巷口店日租 ¥20；页面上不存在「失败结局」</p>
+<h3>3.2 平衡基线（无头模拟）</h3>
+<p>工具 <code>tools/sim.js</code> 用「普通玩家」策略自动玩：反应延迟 2 秒、手滑率 4%、会攒钱开分店、雇人、扩建、研发、买装饰（先扩张后研发），<strong>近乎零失误</strong>（测试上限）。45 天（种子 12345）结果：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 天</td>
+<td>营业额 ¥124 + 小费 ¥17.5，出杯 14，净利 ¥96，口碑 1.00→1.16</td>
+</tr>
+<tr>
+<td>第 10 天</td>
+<td>出杯 19，口碑 2.51，存款 ¥611</td>
+</tr>
+<tr>
+<td>第 21 天</td>
+<td>存款 ¥2422，口碑 4.99，开出第 1 家分店「校门口」（日净利 +¥107）</td>
+</tr>
+<tr>
+<td>第 41 天</td>
+<td>开出第 2 家分店「写字楼」（日净利 +¥213）</td>
+</tr>
+<tr>
+<td>第 45 天</td>
+<td>3 家店 / 5 名员工 / 43 个配方 / 24 个成就 / 5 位熟客完结 / 存款 ¥4036 / 累计 1363 杯</td>
+</tr>
+<tr>
+<td>口碑到 5★</td>
+<td>近乎零失误约第 21–29 天（有失误或走人会明显拖慢）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>节奏设计</strong>：
+- 第 1–5 天：学循环，攒下第一笔 ¥300–500；
+- 第 6–12 天：研发出 3–5 个入门配方，把菜单换成 10 元档；
+- 第 10–20 天：雇 1 个店员、装修几件、攒 ¥1500 开校门口分店（要口碑 1.6★）；
+- 第 20–40 天：校门口/写字楼两店跑起来，主店冲 5★，熟客故事陆续完结；
+- 第 40–60 天：夜市 ¥8000、码头 ¥15000，扩到 4–5 店；
+- 第 60–100 天+：高铁站 ¥26000、集齐 52 配方 / 37 成就 / 10 位老友，四季轮转与节日循环。</p>
+<hr />
+<h2>4. 技术实现</h2>
+<h3>4.1 文件结构</h3>
+<pre><code>tea-shop/
+├── index.html              入口（引用 css/js，开发用，带 ?v=N 版本参数防缓存）
+├── standalone.html         单文件离线版（打包产物，约 190KB）
+├── css/style.css           全部样式（约 800 行；CSS 变量色板：米白 #F6EFDF / 抹茶 #7FA05A / 深绿 #4E6B3C / 赤陶 #C97B4A）
+├── js/
+│   ├── data.js             纯数据：茶底/配料/糖度/配方/客群/地段/天气/季节/节日/装修/员工/熟客故事/成就/贴士
+│   ├── icons.js            内联 SVG：杯子、原料、头像（按 seed 变化）、店面插画、营业场景墙面
+│   ├── state.js            索引表、工具函数、配方/日期/口碑/需求/分店收益计算、新游戏、存取档
+│   ├── game.js             日循环（startNewDay/nextDay）、任务、开门生成客人、实时 tick、结算 endDay、研发/装修/员工/分店操作、成就
+│   ├── ui-core.js          UI 状态、toast、模态、音效、标题页、营业前、打烊页、故事弹窗、路由 render
+│   ├── ui-service.js       营业中界面：队列渲染、制作台同步、rAF 循环、飘字、暂停
+│   ├── ui-mgmt.js          8 个浮层面板：茶谱/装修/员工/分店/图鉴/成就/帮助/设置
+│   └── main.js             启动 + 键盘快捷键
+├── docs/                   design.md、plan.md、本文件
+├── tools/
+│   ├── sim.js              无头自动试玩（node tools/sim.js，环境变量 REACT/ERR/DAYS/SEED）
+│   ├── build_standalone.py 打包单文件 standalone.html
+│   └── build_doc.js        生成本文档
+└── README.md
+</code></pre>
+<h3>4.2 模块依赖与全局对象</h3>
+<ul>
+<li>加载顺序（都是经典 script，无构建、无外部依赖）：<code>data.js → icons.js → state.js → game.js → ui-core.js → ui-service.js → ui-mgmt.js → main.js</code>。</li>
+<li>全局：<code>D</code>（数据与索引，<code>D.BASE_MAP</code> 等由 state.js 建）、<code>IC</code>（SVG 工厂）、<code>G</code>（数值/工具/存取档）、<code>GAME</code>（流程与引擎）、<code>UI</code>（界面）、<code>S</code>（当前存档对象）、<code>SV</code>（当日实时营业态，不存档）。</li>
+<li>数据流向：<code>UI</code> 调 <code>GAME</code> 改 <code>S</code> → <code>G.save()</code> → <code>UI.render()</code> 重绘当前屏；营业中 <code>GAME.tick(dt)</code> 改 <code>SV</code> 并委托 <code>UI.serviceSync()</code> 增量更新 DOM。</li>
+</ul>
+<h3>4.3 状态结构（localStorage 里的 S）</h3>
+<pre><code class="language-json">{
+  &quot;v&quot;: 1, &quot;name&quot;: &quot;一叶茶铺&quot;, &quot;day&quot;: 12, &quot;money&quot;: 1632.5, &quot;rep&quot;: 3.412, &quot;active&quot;: 0, &quot;weatherId&quot;: &quot;breeze&quot;,
+  &quot;stores&quot;: [{
+    &quot;id&quot;: &quot;s...&quot;, &quot;locId&quot;: &quot;loc_corner&quot;, &quot;name&quot;: &quot;一叶茶铺&quot;, &quot;lv&quot;: 2, &quot;openedDay&quot;: 1,
+    &quot;menu&quot;: [&quot;r_jasmine_pearl&quot;, &quot;...&quot;], &quot;prices&quot;: { &quot;r_jasmine_pearl&quot;: 8 },
+    &quot;stock&quot;: { &quot;b_jasmine&quot;: 17, &quot;t_pearl&quot;: 17 }, &quot;decors&quot;: [&quot;d_lamp&quot;],
+    &quot;lead&quot;: null, &quot;focus&quot;: &quot;classic&quot;, &quot;today&quot;: { &quot;purchases&quot;: 32.5 }
+  }, { &quot;locId&quot;: &quot;loc_school&quot;, &quot;lead&quot;: &quot;st_akai&quot;, &quot;lv&quot;: 1, &quot;menu&quot;: [], &quot;stock&quot;: {}, &quot;decors&quot;: [], &quot;...&quot;: &quot;...&quot; }],
+  &quot;recipes&quot;: { &quot;r_jasmine_pearl&quot;: true },
+  &quot;regulars&quot;: { &quot;reg_po&quot;: { &quot;served&quot;: 20, &quot;chapter&quot;: 4, &quot;met&quot;: true } },
+  &quot;staff&quot;: { &quot;st_akai&quot;: { &quot;lv&quot;: 1, &quot;store&quot;: 1, &quot;lead&quot;: true } },
+  &quot;ach&quot;: { &quot;a_first&quot;: 1 },
+  &quot;stats&quot;: { &quot;cups&quot;: 0, &quot;revenue&quot;: 0, &quot;bestDay&quot;: 0, &quot;bestCombo&quot;: 0, &quot;wrong&quot;: 0, &quot;walkouts&quot;: 0, &quot;branchesOpened&quot;: 0, &quot;festivals&quot;: 0, &quot;daysClosed&quot;: 0, &quot;perfectDays&quot;: 0, &quot;seasonsSeen&quot;: {}, &quot;tips&quot;: 0, &quot;stories&quot;: 0 },
+  &quot;tasks&quot;: [{ &quot;id&quot;: &quot;serve&quot;, &quot;type&quot;: &quot;serve&quot;, &quot;target&quot;: 9, &quot;progress&quot;: 0, &quot;done&quot;: false, &quot;reward&quot;: 43, &quot;rep&quot;: 0.025, &quot;icon&quot;: &quot;🥤&quot;, &quot;desc&quot;: &quot;出杯 9 杯&quot; }],
+  &quot;lastReport&quot;: { &quot;...&quot;: &quot;打烊结算快照，刷新后仍能看结算页&quot; },
+  &quot;history&quot;: [{ &quot;day&quot;: 1, &quot;rev&quot;: 124, &quot;profit&quot;: 96, &quot;cups&quot;: 14 }],
+  &quot;settings&quot;: { &quot;sound&quot;: true }, &quot;flags&quot;: { &quot;tut&quot;: false, &quot;seasonChanged&quot;: false, &quot;bailout&quot;: false }
+}
+</code></pre>
+<h3>4.4 实时营业引擎（SV 与 tick）</h3>
+<ul>
+<li><code>GAME.openShop()</code>：按预测生成 <code>orders[]</code>（uid、客群、配方、价格、耐心、外貌参数、到达时间），先塞熟客单，再按客群抽普通单，打乱后排到达时间；把当店非店长员工的出杯计时器装进 <code>SV.staff</code>。</li>
+<li><code>GAME.tick(dt)</code>（由 <code>ui-service.js</code> 的 <code>requestAnimationFrame</code> 驱动，dt 钳制 ≤ 0.12s，切后台自动近似暂停）：
+  1. 到场：<code>arriveAt ≤ t</code> 且队列 &lt; 6 的客人入场，<code>joinedAt = t</code>，第一位自动成为「当前客人」；
+  2. 超时：剩余耐心 ≤ 0 → 走人（口碑、连击、统计、toast）；
+  3. 员工：队列 ≥ 2 时累计计时，到点挑「非当前客人里耐心最少且库存够」的一位，掷准确率 → 成功/失手；
+  4. 结束：全部到场且队列清空 → 1 秒后 <code>GAME.endDay()</code>；
+  5. 每次 tick 末尾调 <code>UI.serviceSync()</code>：只在队列签名变化时重建队列 DOM，其余逐帧改耐心条宽度/hud/员工条/制作台按钮状态。</li>
+<li>玩家操作：<code>GAME.pickCup(part,id)</code>、<code>GAME.serveActive()</code>（校验库存→扣料→判定→小费/口碑/任务/熟客/连击）、<code>GAME.apologize(uid)</code>。</li>
+<li><code>GAME.endDay()</code>：工资/租金/分店净利结算 → 任务奖励 → 零差评日 → 隔夜损耗 → 成就检查 → 生成 <code>lastReport</code> → 存档 → <code>UI.showClose()</code>。</li>
+</ul>
+<h3>4.5 存档</h3>
+<ul>
+<li><code>G.save()</code>：<code>localStorage.setItem("tea_shop_save_v1", JSON.stringify(S))</code>，在打烊、换日、购买、研发、上架、调价、雇人、调店、开店、切店等处调用；营业中的临时变化不落盘（中途关掉重开回到开门前状态，不丢钱）。</li>
+<li><code>G.load()</code>：解析 + 补默认字段（兼容旧存档）；<code>G.wipe()</code> 清档；标题页「继续经营」优先展示 <code>lastReport</code>（打烊页）。</li>
+</ul>
+<h3>4.6 构建与测试</h3>
+<ul>
+<li><strong>无头试玩</strong>：<code>node tools/sim.js</code>（<code>DAYS=45 SEED=12345 REACT=2 ERR=0.04 node tools/sim.js</code>），会打印每日一行流水和最终抽查；用于改数值后回归。</li>
+<li><strong>单文件打包</strong>：<code>python3 tools/build_standalone.py</code> → <code>standalone.html</code>（内联 css 与 8 个 js）。</li>
+<li><strong>文档生成</strong>：<code>node tools/build_doc.js</code> → <code>docs/街角茶饮铺_说明与设计文档.md</code>。</li>
+<li><strong>语法检查</strong>：<code>for f in js/*.js; do node --check "$f"; done</code>；<strong>数据校验</strong>：52 配方引用/组合唯一/熟客口味/地段等（见开发记录）。</li>
+<li><strong>浏览器实测清单</strong>：标题页 → 新游戏 → 备料/调价/上下架 → 开门（点选 + 键盘）→ 递对/递错/暂停/员工出杯 → 打烊 → 新的一天 → 续玩存档 → 八个面板 → 研发/装修/雇人/开店/切店。</li>
+</ul>
+<h3>4.7 缓存注意事项</h3>
+<ul>
+<li>Minis 内置浏览器会缓存本地 JS/CSS：改完 <code>js/</code> 或 <code>css/</code> 后，把 <code>index.html</code> 里的 <code>?v=N</code> 加一才会生效（当前 v9）。</li>
+<li><code>standalone.html</code> 是内联的，不受缓存影响，但改完源码要重新打包。</li>
+</ul>
+<hr />
+<h2>5. 维护指南（常见改动放哪）</h2>
+<table>
+<thead>
+<tr>
+<th>想改什么</th>
+<th>改哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新增一款配方</td>
+<td><code>js/data.js</code> → <code>D.RECIPES</code> 加一行（base/top/sugar 不能与已有组合重复；tier + unlock）</td>
+</tr>
+<tr>
+<td>改名字/成本/推荐价</td>
+<td>配方成本随茶底+配料成本自动算；改价改 <code>G.recPrice</code> 的 3.2 系数（<code>js/state.js</code>）</td>
+</tr>
+<tr>
+<td>调整口味偏好</td>
+<td><code>G.appeal</code>（state.js）里的加减分</td>
+</tr>
+<tr>
+<td>调口碑/小费/客流/耐心</td>
+<td><code>game.js</code>（serveCustomer 的 repGain、tipRate；openShop 的 N 上限 40 与 T 公式）；<code>state.js</code>（demandFor、repFactor、priceFactor）</td>
+</tr>
+<tr>
+<td>调分店产能/店长系数</td>
+<td><code>state.js</code> → <code>calcBranch</code>（22 + skill×6…）与 <code>managerMult</code></td>
+</tr>
+<tr>
+<td>加装修 / 员工 / 地段 / 节日</td>
+<td><code>js/data.js</code> 对应数组；新地段若带专属配方，在 <code>D.RECIPES</code> 加 <code>tier: "l"</code> + <code>locId</code></td>
+</tr>
+<tr>
+<td>写新的熟客故事</td>
+<td><code>D.REGULARS</code> 的 chapters（每段 <code>at</code> 招待次数 + <code>title</code> + <code>text</code>）；头像参数在 <code>look</code></td>
+</tr>
+<tr>
+<td>加成就</td>
+<td><code>D.ACHIEVEMENTS</code> 加 <code>{id, name, icon, reward, desc, check: function(s){...}}</code>（check 是代码，不会被存档）</td>
+</tr>
+<tr>
+<td>调任务类型/目标</td>
+<td><code>game.js</code> → <code>GAME.genTasks</code></td>
+</tr>
+<tr>
+<td>改配色/间距/字号</td>
+<td><code>css/style.css</code> 顶部 CSS 变量与对应类</td>
+</tr>
+<tr>
+<td>改完以后</td>
+<td>① <code>node --check</code> ② <code>node tools/sim.js</code> 看节奏 ③ <code>index.html</code> 的 <code>?v=</code> 加一 ④ <code>python3 tools/build_standalone.py</code> ⑤ <code>node tools/build_doc.js</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. 开发记录与踩坑</h2>
+<p><strong>需求确认</strong>（2026-12-20 凌晨，需求面试 6 轮）：题材=街角小店；爽点=经营算账（每日定价进货 + 接单出餐 + 配方优化）；品类=茶饮铺（茶底+配料+糖度）；出餐=实时手速；目标=连锁扩张；气质=现代新中式；体量=大而全 + 长线养成；追加=客人故事线。</p>
+<p><strong>踩坑清单</strong>：
+1. 同一文件并行发多个 <code>file_edit</code> 会互相覆盖丢改动（game.js 曾被截断出重复函数）——<strong>同一文件必须串行改</strong>。
+2. Minis 浏览器缓存本地脚本：改完 js/css 必须在 <code>index.html</code> 把 <code>?v=N</code> 加一，否则页面还是旧代码。
+3. <code>window.GAME = (function(){ GAME.x = ... })()</code> 在 IIFE 内自引用会 ReferenceError——要先 <code>var GAME = {};</code> 再在末尾 <code>return GAME;</code>。
+4. 写文件时 <code>window.X = {}</code> 里的裸 <code>X</code> 依赖「window 属性即全局」，Node 试玩要用 <code>global.window = global</code> 打桩；<code>node -</code> 的 heredoc 不适合跑全局赋值，校验脚本要写成文件。
+5. 口碑最初用 0.1 精度取整，导致 +0.015 被吃掉——口碑统一用 3 位小数 <code>r3()</code>。
+6. 分店产能最初 7 + skill×1.5 杯/天，根本不够付工资（分店天天亏）——改成 22 + skill×6 + (等级−1)×5 后校门口约 +¥107/天、写字楼约 +¥213/天。
+7. 初始口碑增速过快（第 7 天就 5★）——单杯 0.015 降到 0.003，5★ 变成 20–30 天的成就。
+8. 切到分店驻店时菜单是空的（分店用自动菜单）——<code>GAME.switchStore</code> 会自动按主轴填满菜单；<code>UI.openShop</code> 会关掉残留浮层。
+9. 队列签名/制作台签名不是每次都变化时才重绘，否则 rAF 每帧重建 DOM 会卡——只在签名变化时重建，其余改 style。</p>
+<hr />
+<h2>7. 后续可扩展（按性价比排序）</h2>
+<ol>
+<li><strong>天气/季节与订单偏好的联动</strong>：热浪时冰饮需求↑、降温时热饮（无糖/奶茶类）↑（现在只影响客流总量）。</li>
+<li><strong>节日限定事件</strong>：节日当天弹一个小剧情/小目标（如中秋「帮忙送 5 杯给街坊」），现在节日只有客流与客群加权。</li>
+<li><strong>熟客「特调请求」</strong>：第四段故事后偶尔要求一款特别配方（需要玩家现场拼出来），做完送装饰或配方。</li>
+<li><strong>熟客留影墙 / 装修的视觉反馈</strong>：已买装修在营业场景右上显示图标，可进一步画进场景插画里。</li>
+<li><strong>BGM 与更丰富的音效</strong>：现为 WebAudio 合成短音（可关），可换成长音阶/环境声。</li>
+<li><strong>每日新闻/小报</strong>：打烊页加一句街坊闲话或明日预告（天气、节日）。</li>
+<li><strong>导出/导入存档</strong>：JSON 文本码，方便换设备继续玩。</li>
+<li><strong>多周目/店名彩蛋</strong>：特定店名触发小彩蛋（如「拾芳斋」会遇到掺界来的客人）。</li>
+</ol>
+<hr />
+<h2>8. v2.0 更新：剧情、引导、手艺进阶与音效</h2>
+<p>v1.0 只是骨架：出杯是「三选一按」，熟客之外几乎没有故事，第一天没人教，音色也很单薄。v2.0 围绕四条反馈做了重做——<strong>制作动作随剧情一口气一口气地教、剧情分双线、引导由周伯带着走、音效与轻音乐成套</strong>。</p>
+<h3>8.1 手艺渐进：周伯的五堂课（5 堂）</h3>
+<p>外婆的老伙计<strong>周伯</strong>在第 1 天出场，带新手走完营业前 → 营业中 → 打烊。之后每逢解锁新动作，他都会在早上出现讲课（弹窗），并配一条高亮引导；当天营业中以「暂停时间 + 聚光高亮」的方式指给你看。</p>
+<table>
+<thead>
+<tr>
+<th>解锁日 / 条件</th>
+<th>新动作</th>
+<th>周伯的话（节选）</th>
+<th>玩法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 2 天</td>
+<td>冰度</td>
+<td>天热了，客人开始挑冰度了。热饮、去冰、少冰、正常冰——看气泡上写的来…</td>
+<td>气泡上每单的冰度不同（热饮 / 去冰 / 少冰 / 正常冰），按气泡点选</td>
+</tr>
+<tr>
+<td>第 4 天</td>
+<td>雪克</td>
+<td>茶不摇不匀。选齐之后，按住那个按钮别撒手，看着劲道走到绿区再松——那…</td>
+<td>按住按钮蓄力，指针到绿区（70–92）松手＝完美摇匀：小费 ×1.15、口碑 +0.002；太早＝没摇开（小费 ×0.5、不算快速出杯）；过头（≥100）＝洒了（小费 ×0.25）</td>
+</tr>
+<tr>
+<td>第 8 天</td>
+<td>封盖 + 插吸管</td>
+<td>天热起来，带走的人多了。封好盖、插上吸管，杯口朝下都不漏。…</td>
+<td>摇匀后再点两下「封盖」「插吸管」才完成出杯</td>
+</tr>
+<tr>
+<td>第 12 天</td>
+<td>双份配料 ×2</td>
+<td>有客人要双份料了。看单子上的「×2」，配料连点两下就是双份——别亏了…</td>
+<td>带「×2」的单，配料要点两下；双份扣 2 份库存</td>
+</tr>
+<tr>
+<td>第 15 天且陈老师故事 ≥2 段（或第 25 天）</td>
+<td>自创招牌</td>
+<td>你也该有一款自己的茶了。去「茶谱」里自创招牌——…</td>
+<td>茶谱里「自创招牌」：¥150 自选茶底+配料+糖度并起名，永久入册可上架（需陈老师故事第 2 段 或 第 25 天）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>解锁条件以代码为准：冰度 第 2 天 · 雪克 第 4 天 · 封盖插吸管 第 8 天 · 双份 第 12 天 · 自创招牌（第 15 天且陈老师故事 ≥2 段，或第 25 天）。</p>
+</blockquote>
+<p><strong>冰度档位</strong>：♨️ 热饮 · 🚫 去冰 · 🧊 少冰 · 🧊 正常冰。各客群口味权重（出现概率的底数）：</p>
+<table>
+<thead>
+<tr>
+<th>客群</th>
+<th>热饮</th>
+<th>去冰</th>
+<th>少冰</th>
+<th>正常冰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学生</td>
+<td>5%</td>
+<td>20%</td>
+<td>35%</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>上班族</td>
+<td>6%</td>
+<td>24%</td>
+<td>30%</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>街坊长辈</td>
+<td>35%</td>
+<td>45%</td>
+<td>17%</td>
+<td>3%</td>
+</tr>
+<tr>
+<td>小朋友</td>
+<td>6%</td>
+<td>44%</td>
+<td>32%</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>夜猫子</td>
+<td>2%</td>
+<td>24%</td>
+<td>30%</td>
+<td>44%</td>
+</tr>
+<tr>
+<td>游客</td>
+<td>18%</td>
+<td>24%</td>
+<td>28%</td>
+<td>30%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>夏天正常冰 ×1.5、热饮 ×0.2；冬天热饮 ×3.5、正常冰 ×0.5；热浪天正常冰 ×1.3；降温暖饮 ×1.8。</li>
+<li>熟客的冰度固定：林阿婆 热饮 · 小满 少冰 · 阿蘅 去冰 · 陈老师 热饮 · 豆豆 去冰 · 老周 少冰 · 老顾 热饮 · 阿哲 少冰 · 小姜 少冰 · 阿鹤 正常冰。</li>
+<li><strong>雪克品质表</strong>：v &lt; 48 没摇开 / 48–70 摇匀 / 70–92 完美（绿区）/ 92–100 摇匀 / ≥100 洒了。员工出杯不走小游戏，按「摇匀」结算。</li>
+</ul>
+<h3>8.2 主线双线：外婆的信（12 封）+ 老街记事（8 则）</h3>
+<p>打烊时按里程碑依次解锁（每条轨道一次只解锁一章），打烊页出现「今天的来信与消息」+ 读信弹窗；「故事」面板里可随时回看，未解锁的会提示条件。</p>
+<p><strong>✉️ 外婆的信</strong>（逐封解锁；奖励钱 + 少量口碑）</p>
+<table>
+<thead>
+<tr>
+<th>第几封</th>
+<th>标题</th>
+<th>解锁条件</th>
+<th>奖励</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>开张那天的信</td>
+<td>打烊后</td>
+<td>¥30</td>
+</tr>
+<tr>
+<td>2</td>
+<td>旧账本的第一页</td>
+<td>营业到第 3 天</td>
+<td>¥40</td>
+</tr>
+<tr>
+<td>3</td>
+<td>巷口的名字</td>
+<td>口碑达到 1.7★</td>
+<td>¥50 · 口碑 +0.02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>不用开口的那一杯</td>
+<td>任一位熟客的故事开篇</td>
+<td>¥50</td>
+</tr>
+<tr>
+<td>5</td>
+<td>第二盏灯</td>
+<td>开出第 2 家店</td>
+<td>¥80</td>
+</tr>
+<tr>
+<td>6</td>
+<td>下雨天</td>
+<td>口碑达到 2.6★</td>
+<td>¥80 · 口碑 +0.02</td>
+</tr>
+<tr>
+<td>7</td>
+<td>满月</td>
+<td>营业到第 30 天</td>
+<td>¥100</td>
+</tr>
+<tr>
+<td>8</td>
+<td>一条街的香气</td>
+<td>开出第 3 家店</td>
+<td>¥150 · 口碑 +0.03</td>
+</tr>
+<tr>
+<td>9</td>
+<td>远道而来</td>
+<td>口碑达到 4.0★</td>
+<td>¥150</td>
+</tr>
+<tr>
+<td>10</td>
+<td>换季</td>
+<td>经历春夏秋冬四季</td>
+<td>¥120</td>
+</tr>
+<tr>
+<td>11</td>
+<td>五盏灯</td>
+<td>开出第 5 家店</td>
+<td>¥200 · 口碑 +0.03</td>
+</tr>
+<tr>
+<td>12</td>
+<td>外婆的答案</td>
+<td>营业满 100 天</td>
+<td>¥300 · 口碑 +0.05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>📰 老街记事</strong>（外部冲突线：连锁品牌进驻 → 老街改造 → 街坊茶会 → 修旧如旧）</p>
+<table>
+<thead>
+<tr>
+<th>第几则</th>
+<th>标题</th>
+<th>解锁条件</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>🏗️ 街口的新围挡</td>
+<td>营业到第 8 天</td>
+<td>¥0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>📣 买一送一</td>
+<td>营业到第 11 天</td>
+<td>¥0 · 接下来 3 天客流 ×0.85（千杯买一送一）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>📜 老街要改造</td>
+<td>营业到第 17 天</td>
+<td>¥0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>🗣️ 街坊议事会</td>
+<td>营业到第 20 天</td>
+<td>¥50</td>
+</tr>
+<tr>
+<td>5</td>
+<td>📖 一本《老街志》</td>
+<td>营业到第 23 天</td>
+<td>¥60 · 口碑 +0.02</td>
+</tr>
+<tr>
+<td>6</td>
+<td>🏮 老街茶会</td>
+<td>营业到第 26 天</td>
+<td>¥80 · 口碑 +0.05 · 次日「老街茶会」客流 ×1.35、游客 ×1.6</td>
+</tr>
+<tr>
+<td>7</td>
+<td>📰 记者来了</td>
+<td>营业到第 30 天</td>
+<td>¥100 · 口碑 +0.03</td>
+</tr>
+<tr>
+<td>8</td>
+<td>🌳 修旧如旧</td>
+<td>营业到第 36 天</td>
+<td>¥200 · 口碑 +0.05</td>
+</tr>
+</tbody>
+</table>
+<h3>8.3 街坊小事件（14 个，二选一）</h3>
+<p>每天营业前 42% 概率遇到一件（教学日与前两天不弹；同一条不重复直到 8 条轮完；雨天专属「没带伞的人」）。选择后立即结算并给出一句结果；效果只有钱、口碑、原料三种。</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>情境</th>
+<th>选择 A</th>
+<th>选择 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🐱 门口的橘猫</td>
+<td>早上来开门，一只橘猫端端正正蹲在卷帘门前，尾巴圈着爪…</td>
+<td>分它一点牛奶（¥5）（−¥5，口碑 +0.05）</td>
+<td>轻轻把它请到一边</td>
+</tr>
+<tr>
+<td>🌧️ 没带伞的人</td>
+<td>突降大雨，两个路人挤在屋檐下躲雨，冻得直搓手。…</td>
+<td>请他们喝两杯热茶（¥6）（−¥6，口碑 +0.07）</td>
+<td>让他们进来躲着就好（口碑 +0.02）</td>
+</tr>
+<tr>
+<td>🎒 研学小分队</td>
+<td>小学老师带着五个孩子路过，问能不能进来看看茶是怎么泡…</td>
+<td>欢迎参观，每人一小杯试饮（¥8）（−¥8，口碑 +0.08）</td>
+<td>今天太忙，改天吧（口碑 -0.01）</td>
+</tr>
+<tr>
+<td>📱 举着稳定器的人</td>
+<td>一个举着稳定器的年轻人问：能不能拍一条店里的视频？可…</td>
+<td>送他一杯招牌（成本 ¥4）（−¥4，口碑 +0.10）</td>
+<td>婉拒，改天预约</td>
+</tr>
+<tr>
+<td>✉️ 错放的信</td>
+<td>邮差把一封隔壁街的信塞进了店门缝，收件人是位腿脚不便…</td>
+<td>跑一趟，亲自送过去（口碑 +0.06）</td>
+<td>放回邮筒</td>
+</tr>
+<tr>
+<td>🍃 茶农的新茶</td>
+<td>郊外茶农挑着新炒的茶叶进城，说给街坊店便宜些：¥30…</td>
+<td>买下（¥30）（−¥30，随机茶底 +4）</td>
+<td>下次吧</td>
+</tr>
+<tr>
+<td>🎭 社团包场</td>
+<td>学校话剧社想借店里拍一段 20 分钟的短片，愿意付 …</td>
+<td>答应（+¥60）（+¥60，口碑 -0.02）</td>
+<td>婉拒</td>
+</tr>
+<tr>
+<td>🥟 借钱的老街坊</td>
+<td>住楼上的王姨红着脸开口，想借 ¥50 应急，说过两天…</td>
+<td>借给她（¥50）（−¥50，口碑 +0.06）</td>
+<td>抱歉，最近也在周转</td>
+</tr>
+<tr>
+<td>🧐 挑刺的客人</td>
+<td>一位大爷喝完茶，把杯子往桌上一放：「珍珠煮老了。」…</td>
+<td>虚心请教，重做一杯（¥4）（−¥4，口碑 +0.07）</td>
+<td>谢谢建议，下次注意（口碑 +0.01）</td>
+</tr>
+<tr>
+<td>🍬 喜糖</td>
+<td>巷口有人家办喜事，送了一包喜糖来，问能不能在店里放一…</td>
+<td>收下喜糖，摆上喜帖（口碑 +0.05）</td>
+<td>祝新人百年好合（口碑 +0.03）</td>
+</tr>
+<tr>
+<td>🔧 漏水的水龙头</td>
+<td>后厨水龙头滴答了一早上。…</td>
+<td>请师傅来修（¥15）（−¥15）</td>
+<td>先拿个盆接着（口碑 -0.01）</td>
+</tr>
+<tr>
+<td>🍭 趴在窗边的孩子</td>
+<td>放学时分，几个没带钱的孩子趴在玻璃窗边看菜单。…</td>
+<td>送他们一人一颗珍珠试吃（¥4）（−¥4，口碑 +0.05）</td>
+<td>冲他们笑笑（口碑 +0.01）</td>
+</tr>
+<tr>
+<td>🖼️ 旧照片</td>
+<td>收拾阁楼时翻出一张旧照片：年轻的外婆站在店门口，手里…</td>
+<td>裱起来挂在墙上（口碑 +0.08）</td>
+<td>夹回账本里（口碑 +0.03）</td>
+</tr>
+<tr>
+<td>🏮 节前大扫除</td>
+<td>节日快到了，街坊们都在门口扫落叶、挂灯笼。…</td>
+<td>一起大扫除，挂两盏灯笼（¥12）（−¥12，口碑 +0.06）</td>
+<td>专心备货</td>
+</tr>
+</tbody>
+</table>
+<h3>8.4 剧情式新手引导</h3>
+<ul>
+<li><strong>第 1 天</strong>：周伯出场（对话）→ 13 步聚光引导：营业前 5 步（预测 / 菜单 / 一键补齐 / 开门按钮）→ 营业中 5 步（队列 / 茶底 / 配料 / 糖度 / 递出）→ 打烊 3 步（净利 / 口碑统计 / 新的一天）。营业中的引导步骤会把游戏时间冻结（<code>SV.tutHold</code>），读完「知道了」再继续。</li>
+<li><strong>之后每天</strong>：只教当天新解锁的那一个动作（1 步，同样冻结时间）。</li>
+<li><strong>随时重看</strong>：工具格「🎓 引导」或「设置 → 新手引导」；引导中可点「跳过」。</li>
+<li>实现：<code>js/tutorial.js</code>（聚光 <code>#tutSpot</code> + 气泡 <code>#tutBox</code>，<code>box-shadow: 0 0 0 9999px</code> 做遮罩；<code>UI.tutSync()</code> 由 <code>UI.render()</code> 的 afterRender 钩子在各屏幕接续）。</li>
+</ul>
+<h3>8.5 音效与背景音乐（<code>js/sfx.js</code>，全程序合成，无音频文件）</h3>
+<ul>
+<li><strong>音效 26 种</strong>：click / open / close / pick(带音高) / clear / good / perfect / weak / bad / walkout / coin / combo(随连击升调) / story / letter / ach / dayStart / kaching / buy / error / event / lesson / lid / straw / shakeTick / shakeOver / tutorial</li>
+<li><strong>背景音乐</strong>：C 宫调五声音阶随机漫步旋律 + 低音根音，营业前/打烊节奏 0.54s，营业中 0.40s 稍快并加轻沙锤；<code>setInterval(200ms)</code> 前瞻调度；页面隐藏自动停，回来自动续。</li>
+<li><strong>分开开关</strong>：设置 → 「音效」「背景音乐」。首次点击屏幕后才会解锁 AudioContext（iOS 限制）。</li>
+</ul>
+<h3>8.6 v2.0 数值上的连带调整</h3>
+<ul>
+<li>客群基础耐心 +2 秒（学生 24 / 上班族 17 / 长辈 32 / 小朋友 20 / 夜猫子 22 / 游客 28）——因为一单从 3 选变 4 选 + 蓄力。</li>
+<li>营业时长 T = min(124, 26 + 2.95×N) 秒（原 24 + 2.6×N，上限 116）。</li>
+<li>双份单概率：学生 22% / 小朋友 26% / 夜猫子 24% / 上班族 8% / 长辈 4% / 游客 10%；双份扣 2 份配料库存。</li>
+<li>竞争日（老街记事 t02）之后 3 天客流 ×0.85；茶会次日客流 ×1.35。</li>
+<li>新存档字段：<code>craft{ice,shake,finish,double,custom}</code>、<code>mainCh</code>、<code>townCh</code>、<code>customRecipes[]</code>、<code>teachQueue[]</code>、<code>mainQueue[]</code>、<code>compDays</code>、<code>fairDay</code>、<code>eventLog[]</code>、<code>todayEvent</code>、<code>stats.perfectShakes</code>、<code>settings.music</code>、<code>flags.tutDone / tutPending</code>；旧存档读入自动补默认值。</li>
+</ul>
+<h3>8.7 v2.0 踩坑记录</h3>
+<ol>
+<li>引导启动里调用 <code>UI.closeOverlay()</code> 会触发 <code>UI.render()</code> → <code>afterRender()</code> → 再次 <code>startTutorial()</code> → 无限递归（Maximum call stack）；改为直接清空浮层 DOM，不再调 render。</li>
+<li><code>ui-core.js</code> 里 <code>S</code> 是局部函数 <code>S()</code>，写 <code>S.flags.x = …</code> 会报 undefined —— 新代码里要么 <code>window.S</code>，要么 <code>var s = S()</code>。</li>
+<li>事件 roll 放在 <code>startNewDay</code> 里、checkLessons 之后：教学日 <code>teachQueue</code> 非空会跳过事件，避免第一天信息过载。</li>
+<li>雪克的蓄力计时用 <code>performance.now()</code> 在 <code>ui-service.js</code> 自己的 rAF 里跑，不依赖 <code>GAME.tick</code>——这样引导暂停（tutHold）时也能正常蓄力/松手。</li>
+</ol>
+<h3>8.8 v2.1：导入曲目 BGM 与按钮布局优化</h3>
+<ul>
+<li><strong>BGM 换成导入曲目</strong>：主人提供的 MIDI《甲論乙駁》（110 BPM · 约 1 分 53 秒 · 2723 个音符：马林巴主旋律 / 原声贝斯 / 三轨钢琴琶音 / 沙锤·卡巴萨·三角铁·拍手鼓组）。<code>tools/build_song.js.py</code> 把它转成 <code>js/song.js</code>（按 1/8 拍量化后的紧凑音符表，约 37KB），<code>sfx.js</code> 以 70ms 前瞻调度用 WebAudio 合成、播完自动循环；营业前音量 0.82、营业中 1.0；若没有 <code>window.SONG</code> 会回退到原来的五声音阶随机漫步。</li>
+<li><strong>按钮位置优化</strong>：底部固定栏改成「🧺 一键补齐 ¥x」+「开门营业」双按钮（备料区标题按钮取消，只留「按预测还差 ¥x」提示字）；工具格 9 个入口改 3×3 均分、点击区更大；浮层底部加「返回」大按钮；分店卡主按钮靠右、新地段「在这里开店」加宽；弹窗按钮统一最小宽度；暂停键 / 员工操作按钮加大；引导第 4 步改为高亮底部补齐键（对固定定位元素不再 scrollIntoView）。</li>
+</ul>
+<h3>8.9 v2.2：多端适配（手机 / 平板 / 键鼠）</h3>
+<ul>
+<li><strong>手机</strong>：≤360px 的小屏单独收窄（字号、卡片间距、chips、客流卡片、标题字号）；刘海屏用 <code>env(safe-area-inset-*)</code> 给 HUD / 底栏 / 制作台 / 员工条留出安全区；<code>dvh</code> 高度 + 横屏短屏适配。</li>
+<li><strong>手机横屏</strong>（高 ≤560px）：营业中改为「左场景 + 右制作台」两栏，压缩杯型、chips 与按钮高度，一屏能操作。</li>
+<li><strong>平板竖屏 / ≥760px</strong>：<code>#app</code> 放宽到 880px；营业前改两栏（左：预测+菜单；右：备料+任务）；打烊页两栏（左：净利+明细；右：统计+任务）；工具格 4 列；浮层面板变成居中的 760px 对话框并支持 90dvh 滚动；标题页改左图右文；装修 3 列、成就 2 列。</li>
+<li><strong>大平板横屏 / 桌面 ≥1000px</strong>：<code>#app</code> 1120px；两栏间距加大；浮层 900px；装修 4 列、成就 3 列；标题页 420px 插画；页面加阴影卡片感。</li>
+<li><strong>营业中宽屏</strong>（≥900px 或横屏短屏）：<code>grid-template-areas: "hud hud" "scene side"</code>——场景占左侧，制作台与员工条在右侧 360–420px 侧栏里垂直居中。</li>
+<li><strong>键鼠</strong>：<code>@media (hover:hover) and (pointer:fine)</code> 下加悬停态（按钮、chips、工具格、客人卡、选项等）；桌面端 chips 自动显示按键帽 <code>&lt;kbd class="kcap"&gt;</code>（Q..O / A..L / 1-5 / Z-V）；全屏快捷键：标题 Enter、营业前 Enter=开门 / B=一键补齐 / ?=玩法、打烊 Enter=新的一天、弹窗 1-4 选选项 / Esc 关闭、浮层 Esc 返回、营业中 Tab 或 ←/→ 切换招呼对象、按住 Enter 雪克。</li>
+<li><strong>结构改动</strong>：营业前 <code>prep-main &gt; prep-col ×2</code>、打烊 <code>close-cols &gt; close-col ×2</code>、营业中 <code>sv-side &gt; staffbar + builder</code>（窄屏下这些容器只是普通块级/纵向流，保证原顺序不变）。</li>
+<li><strong>v2.3 微调（平板可读性）</strong>：营业场景改为纵向流「遮阳篷 → 墙面插画 → 客人 → 柜台台面」——客人紧跟插画下方，不再沉到底部；平板（≥760）客户卡放大到 156px 宽（头像 66px、茶名 16.5px、配方 12.5px），按钮/chips/步进器/标题/正文整体放大一档，暂停键 44px；去掉 <code>-webkit-font-smoothing: antialiased</code> 并把次要文字颜色加深（<code>--muted #7A705C</code>），小字更清楚；横屏短屏把插画与客户卡再收紧一档，保证不被裁切。</li>
+<li><strong>v2.4 修复</strong>：① 新手引导适配设备——气泡宽度按屏宽取 340px（手机）/560px（≥760px），字号 13.5→16px、标题/按钮同步放大，横屏短屏另收紧一档；高亮定位在宽屏下若目标在左栏且右侧有空位则把气泡放右边，滚动阈值随气泡高度放宽。② 制作台「已选 / 客人点单」去掉不换行+省略号的截断（<code>white-space: normal</code>），平板端 chips 改为换行完整显示，不再横向滑动被截。</li>
+<li><strong>v2.5 修复</strong>：切到后台 / 锁屏 / 离开页面时音乐不再继续播放——<code>sfx.js</code> 监听 <code>visibilitychange</code>（hidden 时清掉调度计时器并 <code>AudioContext.suspend()</code>）、<code>pagehide</code> / <code>freeze</code>（硬停），回到前台时 <code>resume</code> 并让 <code>UI.syncAudio()</code> 按当前界面恢复；导入曲会记录暂停位置，回来从原处接着放（<code>songResume{pos,idx}</code>）。</li>
+</ul>
+<p><em>文档由 <code>tools/build_doc.js</code> 自动生成，数据表随 <code>js/data.js</code> 同步。</em></p></div></body></html>
