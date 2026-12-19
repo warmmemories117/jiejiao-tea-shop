@@ -91,6 +91,12 @@
     UI.screen = 'title';
     UI.render();
     bindKeys();
+    // 浏览器要求首次触摸/点击后才能出声：第一下手势时解锁并播标题页配乐
+    var kick = function () {
+      try { if (window.SFX) { SFX.unlock(); if (UI.syncAudio) UI.syncAudio(); } } catch (e) {}
+    };
+    document.addEventListener('pointerdown', kick, { capture: true, once: true });
+    document.addEventListener('keydown', kick, { capture: true, once: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -30,7 +30,7 @@ window.UI = {
     var st = (window.S && window.S.settings) || {};
     SFX.setSfx(st.sound !== false);
     SFX.setMusic(st.music !== false);
-    if (window.S && (UI.screen === 'service' || UI.screen === 'prep' || UI.screen === 'close')) {
+    if (UI.screen === 'title' || (window.S && (UI.screen === 'service' || UI.screen === 'prep' || UI.screen === 'close'))) {
       var scene = UI.musicScene();
       if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');
       else SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
@@ -104,7 +104,7 @@ window.UI = {
       '<button class="btn ' + (saved ? '' : 'primary ') + 'big" onclick="UI.newGameAsk()">' + (saved ? '另开一家新店' : '开一家小店 →') + '</button>' +
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.6</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.7</p>' +
       '</div>';
   }
   UI.continueGame = function () {
