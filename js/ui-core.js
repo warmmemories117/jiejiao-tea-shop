@@ -104,7 +104,7 @@ window.UI = {
       '<button class="btn ' + (saved ? '' : 'primary ') + 'big" onclick="UI.newGameAsk()">' + (saved ? '另开一家新店' : '开一家小店 →') + '</button>' +
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.7</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.8</p>' +
       '</div>';
   }
   UI.continueGame = function () {

@@ -2315,7 +2315,7 @@ window.SFX = (function () {
   // ---------- 场景 MP3 优先：music/<场景>.mp3 有文件就放文件，没有就退回 startSynthMusic ----------
   var MP_FILES = {
     title:        ['music/title.mp3', 'music/title.m4a'],
-    prep:         ['music/prep.mp3', 'music/prep.m4a'],
+    prep:         ['music/prep.mp3', 'music/prep.m4a', 'music/title.mp3'],
     service:      ['music/service.mp3', 'music/service.m4a'],
     service_fest: ['music/service_fest.mp3', 'music/service.mp3', 'music/service.m4a'],
     service_rain: ['music/service_rain.mp3', 'music/service.mp3', 'music/service.m4a'],
@@ -2367,7 +2367,7 @@ window.SFX = (function () {
       } else cur.src.stop();
     } catch (e) {}
   }
-  function mpStart(buf, key) {
+  function mpStart(buf, key, url) {
     var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     var g = ctx.createGain();
     var t = ctx.currentTime;
@@ -2375,7 +2375,7 @@ window.SFX = (function () {
     g.gain.linearRampToValueAtTime(0.9, t + 0.35);
     src.connect(g); g.connect(musicBus);
     src.start(t);
-    mpCur = { key: key, src: src, gain: g };
+    mpCur = { key: key, src: src, gain: g, url: url || null };
     mpScene = key;
   }
   function playScene(scene, synthMode) {
@@ -2395,8 +2395,9 @@ window.SFX = (function () {
         if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
         if (songTimer) { clearInterval(songTimer); songTimer = null; }
         musicMode = null; songResume = null;
+        if (mpCur && mpCur.url === list[i]) { mpCur.key = scene; mpScene = scene; return; }  // 同一首歌：跨场景连续播放，不重头
         mpStop(0.3);
-        mpStart(buf, scene);
+        mpStart(buf, scene, list[i]);
       });
     };
     tryAt(0);
@@ -2452,7 +2453,7 @@ window.SFX = (function () {
   function setMusic(on) { musicOn = !!on; if (!musicOn) stopMusic(); }
   function unlock() { if (!ensure()) return; try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
 
-  return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpCur ? mpCur.key : null, cached: Object.keys(mpCache).map(function (k) { return k + ':' + (mpCache[k].buf ? 'ok' : mpCache[k].err ? 'miss' : '?'); }) }; }, isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
+  return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpCur ? mpCur.key : null, url: mpCur ? mpCur.url : null, cached: Object.keys(mpCache).map(function (k) { return k + ':' + (mpCache[k].buf ? 'ok' : mpCache[k].err ? 'miss' : '?'); }) }; }, isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
 
 </script>
@@ -3481,7 +3482,7 @@ window.UI = {
       '<button class="btn ' + (saved ? '' : 'primary ') + 'big" onclick="UI.newGameAsk()">' + (saved ? '另开一家新店' : '开一家小店 →') + '</button>' +
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.7</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v2.8</p>' +
       '</div>';
   }
   UI.continueGame = function () {
