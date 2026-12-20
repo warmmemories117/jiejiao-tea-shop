@@ -436,14 +436,26 @@ window.SFX = (function () {
         if (i >= earlier.length) { if (found) tryStart(0); else keepCurrent(); return; }
         if (mpSeen[earlier[i]] === 'ok') { probe(i + 1, true); return; }
         if (mpSeen[earlier[i]] === 'miss') { probe(i + 1, found); return; }
+        var pDone = false;
+        var pNext = function (ok) { if (pDone || token !== mpToken) return; pDone = true; probe(i + 1, found || ok); };
+        var pTimer = setTimeout(function () { pNext(false); }, 1200);   // HEAD 卡住也不等：当作没有
         try {
-          fetch(earlier[i], { method: 'HEAD' }).then(function (r) { mpSeen[earlier[i]] = r.ok ? 'ok' : 'miss'; probe(i + 1, found || r.ok); })
-            .catch(function () { probe(i + 1, found); });
-        } catch (e) { probe(i + 1, found); }
+          fetch(earlier[i], { method: 'HEAD' }).then(function (r) { if (r.ok) mpSeen[earlier[i]] = 'ok'; else mpSeen[earlier[i]] = 'miss'; clearTimeout(pTimer); pNext(r.ok); })
+            .catch(function () { clearTimeout(pTimer); pNext(false); });
+        } catch (e) { clearTimeout(pTimer); pNext(false); }
       })(0, false);
       return;
     }
     tryStart(0);
+  }
+  // 静音自愈：ctx 在跑、却没有任何声音在放（也没在加载）→ 清掉可能卡死的加载链，让调用方重新 playScene
+  function rekick() {
+    if (!musicOn || !ctx) return false;
+    try { if (ctx.state !== 'running') return false; } catch (e) { return false; }
+    if (mpEl || mpBuf || songTimer || musicTimer) return false;
+    if (mpPendingScene) { mpLog('rekick-clear ' + mpPendingScene); }
+    mpPendingScene = null; mpToken++;
+    return true;
   }
   // 旧接口保留：按屏幕给个默认场景
   function startMusic(mode) { playScene(mode === 'service' ? 'service' : 'prep', mode); }
@@ -503,5 +515,5 @@ window.SFX = (function () {
   function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
   function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} }
 
-  return { dbg: function () { return mpDbg.slice(); }, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: mpEl && mpEl._gain ? +mpEl._gain.gain.value.toFixed(2) : null }; },  isMusic: function () { return musicOn; }, mpEl: function () { return mpEl; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
+  return { dbg: function () { return mpDbg.slice(); }, rekick: rekick, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: mpEl && mpEl._gain ? +mpEl._gain.gain.value.toFixed(2) : null }; },  isMusic: function () { return musicOn; }, mpEl: function () { return mpEl; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();

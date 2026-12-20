@@ -34,6 +34,19 @@ window.UI = {
       var scene = UI.musicScene();
       if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');
       else SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
+      // 自愈：1.6 秒后若音频已解锁却仍无任何声音（且不在加载）→ 重试一次
+      if (SFX.rekick) {
+        if (UI._musicWatch) clearTimeout(UI._musicWatch);
+        UI._musicWatch = setTimeout(function () {
+          try {
+            if (!window.SFX || !SFX.rekick) return;
+            if (SFX.rekick()) {
+              var sc2 = UI.musicScene();
+              SFX.playScene(sc2, UI.screen === 'service' ? 'service' : 'prep');
+            }
+          } catch (e) {}
+        }, 1600);
+      }
     } else SFX.stopMusic();
   };
 
