@@ -34,13 +34,6 @@ window.UI = {
       var scene = UI.musicScene();
       if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');
       else SFX.startMusic(UI.screen === 'service' ? 'service' : 'prep');
-      // 静音自愈：2.2 秒后若已解锁却完全空闲（无播放、无加载在途）→ 重新播一次
-      if (SFX.heal) {
-        if (UI._musicWatch) clearTimeout(UI._musicWatch);
-        UI._musicWatch = setTimeout(function () {
-          try { SFX.heal(UI.musicScene(), UI.screen === 'service' ? 'service' : 'prep'); } catch (e) {}
-        }, 2200);
-      }
     } else SFX.stopMusic();
   };
 
@@ -112,7 +105,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.0</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.1</p>' +
       '</div>';
   }
   UI.continueGame = function () {
