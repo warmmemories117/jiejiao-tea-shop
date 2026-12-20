@@ -1,4 +1,4 @@
-# 街角茶饮铺 v2.8
+# 街角茶饮铺 v3.0
 
 现代新中式街角茶饮铺模拟经营游戏：白天实时手作出杯，打烊算账进货，靠配方、定价、装修、员工、熟客与一条老街的故事，把一间小店做成一条街的招牌。
 
@@ -24,6 +24,7 @@
 - **剧情**：熟客 10 人 × 4 段 + 主线「外婆的信」12 封 + 「老街记事」8 则（连锁品牌→老街改造→茶会→修旧如旧）+ 街坊小事件 14 个
 - **分店** 6 处地段；装修 14 件；员工 10 位；成就 37 个；每日任务 3 个（含完美摇匀）；6 天气、4 季、13 节日
 - **MP3 场景音乐**：标题页与营业前已内置《晨光茶铺》（`music/title.mp3`，首次触摸后自动播放，标题→营业前连续不重播）；把 `music/prep.mp3`、`music/prep.mp3`、`music/service.mp3` 等放进 `music/` 即可按场景自动播放（循环、淡入淡出、切后台暂停）；没有文件自动回退内置《甲論乙駁》合成曲。文件名见 `music/README.txt`
+- **图标**：全部 emoji 换成水墨线描 + 淡彩小插画（`emoji-art.js`，97 个，随字号缩放）
 - **音效** 26 种（WebAudio 合成）+ 背景音乐：导入曲《甲論乙駁》MIDI（110 BPM，约 1 分 53 秒，`js/song.js` 音符表 + WebAudio 合成循环；缺失时回退五声音阶随机漫步），可分别开关
 - **按钮布局**：底部「一键补齐 + 开门营业」双按钮、工具格 3×3、浮层底部「返回」、主按钮靠右
 - **引导**：第 1 天 13 步周伯引导；之后每天只教新解锁的动作；随时可在「🎓 引导」或设置里重看
@@ -42,6 +43,8 @@ tea-shop/
 │   ├── data.js           配方 / 配料 / 地段 / 装修 / 员工 / 熟客故事 / 成就 / 节日
 │   │                     + v2：冰度、周伯课程 LESSONS、外婆的信 STORY_MAIN、老街记事 STORY_TOWN、街坊事件 EVENTS
 │   ├── icons.js          内联 SVG：杯子、头像、店面插画、场景墙面
+│   ├── emoji-art.js      v2.12：97 个水墨线描 emoji 小插画 + EMO 自动替换引擎
+│   ├── item-art.js       v2.13：茶底/配料专属小画 + 杯内配料绘制 + 制作台按钮图标
 │   ├── state.js          状态、存档、数值（吸引力、价格系数、客流、分店收益、竞争日/茶会日）
 │   ├── sfx.js            v2：WebAudio 音效库 + BGM 播放器（导入曲 / 五声音阶回退）
 │   ├── song.js           导入曲《甲論乙駁》音符表（tools/build_song.js.py 生成）
@@ -58,11 +61,12 @@ tea-shop/
 │   ├── build_song.js.py    把 MIDI 转成 js/song.js（音符表）
 │   ├── build_doc.js        生成说明文档（数据表自动生成）
 │   ├── build_doc_html.py   md → 带样式 HTML
-│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v2.8.zip）
+│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v3.0.zip）
 └── README.md
 ```
 
 - 修改 js/css 后在 `index.html` 里把 `?v=N` 数字加一（Minis 浏览器会缓存本地脚本）
+- **测试时静音**：URL 后加 `&mute=1`（或 `#mute`）→ 页面不创建 AudioContext、不播任何音乐/音效，避免多标签测试叠音
 - 打包：`python3 tools/build_standalone.py`、`python3 tools/build_package.py`
 - 文档：`node tools/build_doc.js && python3 tools/build_doc_html.py`
 - 试玩：`node tools/sim.js`

@@ -30,13 +30,13 @@
         '<div class="cup-now">' +
           '<div class="cup-preview" id="cupPreview"></div>' +
           '<div class="cup-info"><div id="cupName" class="cup-name">选料出杯</div><div id="cupParts" class="cup-parts">茶底 → 配料 → 糖度</div></div>' +
-          '<button class="btn tiny" onclick="UI.clearCup()">清空</button>' +
+          '<button class="btn clear-btn" onclick="UI.clearCup()">' + (IC.ui ? IC.ui.clear : '') + '<span>清空</span></button>' +
         '</div>' +
-        '<div class="pick-row"><span class="pick-lab">茶底</span><div class="chips" id="rowBase"></div></div>' +
-        '<div class="pick-row"><span class="pick-lab">配料</span><div class="chips" id="rowTop"></div></div>' +
-        '<div class="pick-row"><span class="pick-lab">糖度</span><div class="chips" id="rowSugar"></div></div>' +
-        '<div class="pick-row" id="iceRow"' + iceShow + '><span class="pick-lab">冰度</span><div class="chips" id="rowIce"></div></div>' +
-        '<div id="shakeWrap" class="shake-wrap hidden"><div class="shake-bar"><i class="shake-zone"></i><b class="shake-fill" id="shakeFill"></b></div><div class="shake-hint" id="shakeHint">按住摇匀，绿区松手</div></div>' +
+        '<div class="pick-row"><span class="pick-lab">' + IC.emoji('🍃') + '<i>茶底</i></span><div class="chips" id="rowBase"></div></div>' +
+        '<div class="pick-row"><span class="pick-lab">' + (IC.topIcon ? IC.topIcon('t_pearl') : IC.emoji('🧋')) + '<i>配料</i></span><div class="chips" id="rowTop"></div></div>' +
+        '<div class="pick-row"><span class="pick-lab">' + IC.emoji('🍬') + '<i>糖度</i></span><div class="chips" id="rowSugar"></div></div>' +
+        '<div class="pick-row" id="iceRow"' + iceShow + '><span class="pick-lab">' + IC.emoji('🧊') + '<i>冰度</i></span><div class="chips" id="rowIce"></div></div>' +
+        '<div id="shakeWrap" class="shake-wrap hidden"><div class="shake-bar"><i class="shake-tick" style="left:25%"></i><i class="shake-tick" style="left:50%"></i><i class="shake-tick" style="left:75%"></i><i class="shake-zone"></i><b class="shake-fill" id="shakeFill"></b><em class="shake-zone-lab">七分劲</em></div><div class="shake-hint" id="shakeHint">按住摇匀，绿区松手</div></div>' +
         '<button id="serveBtn" class="btn serve-btn" onpointerdown="UI.serveDown(event)" onpointerup="UI.serveUp(event)" onpointercancel="UI.serveUp(event)" onpointerleave="UI.serveUp(event)">等客人来</button>' +
       '</div>' +
       '</div>' +
@@ -172,7 +172,8 @@
     var s = S(), store = s.stores[sv.storeIdx];
     var cup = sv.cup;
     var pv = $('#cupPreview');
-    if (pv) pv.innerHTML = IC.cupSVG(cup.base, cup.top, cup.sugar, 46);
+    var lidOn = (sv.phase === 'lid' || sv.phase === 'straw') && cup.ice !== 'hot';
+    if (pv) pv.innerHTML = IC.cupSVG(cup.base, cup.top, cup.sugar, 54, { ice: cup.ice, hot: cup.ice === 'hot', lid: lidOn });
 
     // 冰度行显隐
     var iceRow = $('#iceRow'); if (iceRow) iceRow.style.display = s.craft.ice ? '' : 'none';
@@ -209,7 +210,7 @@
         var kh = (showKeys && bi < 10) ? '<kbd class="kcap">' + 'qwertyuiop'[bi] + '</kbd>' : '';
         bi++;
         h += '<button class="chip' + (cup.base === b.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'base\',\'' + b.id + '\')">' +
-          '<i class="chip-dot" style="background:' + b.color + '"></i>' + b.name + '<em>' + stock + '</em>' + kh + '</button>';
+          (IC.baseIcon ? IC.baseIcon(b.id) : '<i class="chip-dot" style="background:' + b.color + '"></i>') + b.name + '<em>' + stock + '</em>' + kh + '</button>';
       });
       if (!h) h = '<span class="chips-empty">没有茶底了…</span>';
       rb.innerHTML = h;
@@ -226,7 +227,7 @@
         var kh2 = (showKeys && ti2 < 9) ? '<kbd class="kcap">' + 'asdfghjkl'[ti2] + '</kbd>' : '';
         ti2++;
         h2 += '<button class="chip' + (sel ? ' on' : '') + (sel && (cup.topN || 1) === 2 ? ' on2' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'top\',\'' + t.id + '\')">' +
-          '<i class="chip-dot" style="background:' + t.color + '"></i>' + t.name + (sel && (cup.topN || 1) === 2 ? '<b class="x2">×2</b>' : '') + '<em>' + stock + '</em>' + kh2 + '</button>';
+          (IC.topIcon ? IC.topIcon(t.id) : '<i class="chip-dot" style="background:' + t.color + '"></i>') + t.name + (sel && (cup.topN || 1) === 2 ? '<b class="x2">×2</b>' : '') + '<em>' + stock + '</em>' + kh2 + '</button>';
       });
       if (!h2) h2 = '<span class="chips-empty">没有配料了…</span>';
       rt.innerHTML = h2;
@@ -236,7 +237,7 @@
     if (rs) {
       var h3 = '';
       D.SUGARS.forEach(function (sg, si2) {
-        h3 += '<button class="chip' + (cup.sugar === sg.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'sugar\',\'' + sg.id + '\')">' + sg.name + (showKeys ? '<kbd class="kcap">' + (si2 + 1) + '</kbd>' : '') + '</button>';
+        h3 += '<button class="chip sugar-chip' + (cup.sugar === sg.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'sugar\',\'' + sg.id + '\')">' + '<i class="sug-dots">' + '<b></b>'.repeat([0,1,2,3,4][si2]) + '</i>' + sg.name + (showKeys ? '<kbd class="kcap">' + (si2 + 1) + '</kbd>' : '') + '</button>';
       });
       rs.innerHTML = h3;
     }
@@ -245,7 +246,7 @@
     if (ri) {
       var h4 = '';
       D.ICE.forEach(function (ic, ii2) {
-        h4 += '<button class="chip' + (cup.ice === ic.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'ice\',\'' + ic.id + '\')">' + ic.icon + ' ' + ic.name + (showKeys && ii2 < 4 ? '<kbd class="kcap">' + 'zxcv'[ii2] + '</kbd>' : '') + '</button>';
+        h4 += '<button class="chip' + (cup.ice === ic.id ? ' on' : '') + (locked ? ' locked' : '') + '" onclick="UI.pick(\'ice\',\'' + ic.id + '\')">' + IC.emoji(ic.icon) + ic.name + (showKeys && ii2 < 4 ? '<kbd class="kcap">' + 'zxcv'[ii2] + '</kbd>' : '') + '</button>';
       });
       ri.innerHTML = h4;
     }
@@ -263,7 +264,11 @@
       } else if (sv.next >= sv.orders.length) label = '…';
       btn.classList.toggle('ready', showReady);
       btn.disabled = !ready && !(sv.shake);
-      btn.textContent = label;
+      var ic = '';
+      if (sv.phase === 'lid') ic = IC.ui ? IC.ui.lid : '';
+      else if (sv.phase === 'straw') ic = IC.ui ? IC.ui.straw : '';
+      else if (ready && s.craft.shake) ic = IC.ui ? IC.ui.shaker : '';
+      btn.innerHTML = ic + '<span>' + label + '</span>';
     }
     if (sv._activeShown !== sv.activeUid) { sv._activeShown = sv.activeUid; sv._sig = null; }
   };

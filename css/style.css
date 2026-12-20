@@ -92,12 +92,12 @@ button { font-family: inherit; cursor: pointer; }
 .prep { padding-bottom: 110px; }
 .store-line { display: flex; align-items: center; gap: 8px; padding: 10px 16px 0; }
 .store-line b { font-size: 15px; }
-.store-line span { font-size: 12px; color: var(--muted); flex: 1; }
+.store-line > span { font-size: 12px; color: var(--muted); flex: 1; }
 .notice { margin: 8px 14px 0; background: #F8E9D2; border: 1px solid #E8CDA4; color: #8A5A22; border-radius: 12px; padding: 8px 12px; font-size: 12.5px; }
 .notice.tut { background: #EAF2DC; border-color: #C5D6AE; color: #41562F; line-height: 1.65; }
 .notice.tut .link { margin-left: 4px; color: #A35C33; text-decoration: underline; }
 .banner { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 0; align-items: center; }
-.banner span { font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px 9px; }
+.banner > span { font-size: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px 9px; }
 .banner .b-weather { font-weight: 700; }
 .banner .b-fest { background: #FBE6D4; border-color: #EBC7A4; color: #A35C33; font-weight: 700; }
 .banner .b-day { margin-left: auto; color: var(--muted); background: none; border: none; }
@@ -139,7 +139,7 @@ button { font-family: inherit; cursor: pointer; }
 .m-ops { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
 .stepper button { width: 28px; height: 30px; background: #F3EAD5; border: none; font-size: 17px; font-weight: 700; color: var(--ink); }
-.stepper span { min-width: 48px; text-align: center; font-weight: 800; font-size: 13px; }
+.stepper > span { min-width: 48px; text-align: center; font-weight: 800; font-size: 13px; }
 .menu-foot { display: flex; gap: 8px; margin-top: 10px; }
 .menu-foot .btn { flex: 1; }
 
@@ -189,7 +189,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 0 14px; margin-top: 14px; }
 .tool { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 8px 2px; font-size: 11.5px; color: #5C5545; font-weight: 600; }
-.tool span { font-size: 18px; }
+.tool > span { font-size: 18px; }
 .tool:active { transform: scale(.96); }
 .tip-line { font-size: 11.5px; color: var(--muted); padding: 0 18px; margin: 14px 0 0; line-height: 1.6; }
 
@@ -298,7 +298,7 @@ button { font-family: inherit; cursor: pointer; }
 .st-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 .st { background: #F6EEDB; border-radius: 10px; padding: 7px 4px; text-align: center; }
 .st b { display: block; font-size: 18px; }
-.st span { font-size: 10.5px; color: var(--muted); }
+.st > span { font-size: 10.5px; color: var(--muted); }
 .rep-line { margin-top: 9px; font-size: 13px; text-align: center; }
 .delta { font-weight: 800; font-size: 12px; }
 .delta.pos { color: var(--good); }
@@ -416,7 +416,7 @@ button { font-family: inherit; cursor: pointer; }
 .ach-ico { font-size: 19px; }
 .ach-main { flex: 1; min-width: 0; }
 .ach-main b { display: block; font-size: 13px; }
-.ach-main span { font-size: 11px; color: var(--muted); }
+.ach-main > span { font-size: 11px; color: var(--muted); }
 .ach-card em { font-style: normal; font-size: 11.5px; color: var(--good); font-weight: 700; flex: none; }
 
 .help h3 { font-size: 14px; color: var(--matcha-d); margin: 14px 0 4px; }
@@ -519,7 +519,7 @@ button { font-family: inherit; cursor: pointer; }
 /* ================= v2.1 按钮布局优化 ================= */
 .tools { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .tool { padding: 10px 2px; font-size: 12.5px; gap: 3px; }
-.tool span { font-size: 20px; }
+.tool > span { font-size: 20px; }
 
 .cta-bar.cta-two { display: flex; gap: 8px; align-items: stretch; }
 .cta-bar.cta-two .btn.primary { flex: 1 1 auto; }
@@ -586,10 +586,10 @@ button, .chip, .tool, .cust, .ov-tab, .choice-btn, .story-open { -webkit-user-se
   .sec-head { margin: 12px 13px 0; }
   .store-line { padding: 8px 12px 0; }
   .banner { padding: 8px 10px 0; }
-  .banner span { font-size: 11px; padding: 2px 7px; }
+  .banner > span { font-size: 11px; padding: 2px 7px; }
   .tools { padding: 0 10px; gap: 6px; }
   .tool { padding: 8px 2px; font-size: 11.5px; }
-  .tool span { font-size: 18px; }
+  .tool > span { font-size: 18px; }
   .chip { padding: 5px 7px; font-size: 11.5px; }
   .pick-lab { width: 28px; font-size: 10.5px; }
   .cust { flex-basis: 88px; }
@@ -599,7 +599,7 @@ button, .chip, .tool, .cust, .ov-tab, .choice-btn, .story-open { -webkit-user-se
   .btn.basket { font-size: 12px; }
   .serve-btn { font-size: 15px; letter-spacing: 2px; }
   .m-ops .stepper button { width: 25px; }
-  .stepper span { min-width: 42px; font-size: 12.5px; }
+  .stepper > span { min-width: 42px; font-size: 12.5px; }
   .decor-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
   .bc-grid { grid-template-columns: repeat(4, 1fr); }
 }
@@ -761,7 +761,7 @@ body { -webkit-font-smoothing: auto; }
   .m-parts { font-size: 13px; }
   .m-sub { font-size: 13px; }
   .stepper button { width: 38px; height: 38px; font-size: 20px; }
-  .stepper span { min-width: 58px; font-size: 15px; }
+  .stepper > span { min-width: 58px; font-size: 15px; }
   .s-name { font-size: 15px; }
   .s-meta { font-size: 12.5px; }
   .stock-sub { font-size: 13px; }
@@ -771,12 +771,12 @@ body { -webkit-font-smoothing: auto; }
   .t-rew { font-size: 13px; }
   .t-bar { height: 7px; }
   .tool { font-size: 14px; padding: 13px 2px; }
-  .tool span { font-size: 25px; }
+  .tool > span { font-size: 25px; }
   .tip-line { font-size: 13px; }
   .tag { font-size: 11.5px; padding: 2px 7px; }
-  .banner span { font-size: 13px; padding: 4px 11px; }
+  .banner > span { font-size: 13px; padding: 4px 11px; }
   .store-line b { font-size: 17px; }
-  .store-line span { font-size: 13.5px; }
+  .store-line > span { font-size: 13.5px; }
   .onstaff-lab, .staff-chip { font-size: 12.5px; }
   .ov-close { width: 40px; height: 40px; font-size: 17px; }
   .ov-head h2 { font-size: 20px; }
@@ -854,3 +854,64 @@ body { -webkit-font-smoothing: auto; }
   .tut-ops { margin-top: 6px; }
   .tut-btn { padding: 7px 12px; font-size: 13.5px; }
 }
+
+/* v2.10：标题页「轻触播放配乐」提示 */
+.sound-hint { margin-top: 14px; font-size: 12.5px; color: #8A6A3A; background: #FBF0D8; border: 1px dashed #DCC392; border-radius: 99px; padding: 6px 14px; cursor: pointer; animation: hintPulse 1.8s ease-in-out infinite; }
+@keyframes hintPulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@media (min-width: 760px) { .sound-hint { font-size: 14px; padding: 8px 18px; margin-top: 12px; justify-self: start; } }
+
+/* ================= v2.12：emoji → 水墨线描小插画 ================= */
+.em-ic { display: inline-block; width: 1.16em; height: 1.16em; vertical-align: -0.2em; line-height: 0; flex: none; background: none; border: none; padding: 0; margin: 0; border-radius: 0; font-size: inherit; }
+.em-ic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.em-ic svg .k { fill: none; stroke: #3F382C; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.em-ic svg .w-f { fill: #EEE1C4; }
+.em-ic svg .w-a { fill: #B3C698; }
+.em-ic svg .w-b { fill: #E2A47B; }
+.em-ic svg .w-c { fill: #ECC97A; }
+.em-ic svg .w-d { fill: #A7BDCC; }
+.em-ic svg .w-e { fill: #E39D9C; }
+.em-ic svg .w-r { fill: #D46C5C; }
+.em-ic svg .w-g { fill: #C3BAAB; }
+.em-ic svg .w-w { fill: #FFFBF1; }
+.tool > span .em-ic, .deco-card .dc-icon .em-ic, .event-ic .em-ic, .ach-ico .em-ic { vertical-align: middle; }
+
+/* ================= v2.13：正式售卖界面细节 & 配料区分度 ================= */
+/* 标签：小图标在上、文字在下 */
+.pick-lab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 40px; padding: 3px 0; font-size: 10px; line-height: 1.1; }
+.pick-lab .em-ic { width: 1.7em; height: 1.7em; }
+.pick-lab i { font-style: normal; font-weight: 700; color: var(--muted); letter-spacing: .5px; }
+@media (min-width: 760px) { .pick-lab { width: 54px; font-size: 12px; padding: 4px 0; } .pick-lab .em-ic { width: 2em; height: 2em; } }
+
+/* 配料 / 茶底 chip 图标：小圆底徽章 */
+.chip .em-ic { width: 1.42em; height: 1.42em; padding: 2px; box-sizing: border-box; background: #FFFDF6; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(160, 140, 100, .28); vertical-align: -0.42em; }
+.chip.on .em-ic { background: #FFFDF2; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.chip .em-ic svg .k { stroke-width: 1.7; }
+
+/* 糖度点点 */
+.sugar-chip .sug-dots { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5px; width: 1.42em; height: 1.42em; padding: 2px; box-sizing: border-box; border-radius: 50%; border: 1.3px dashed #C6B48C; flex: none; }
+.sugar-chip .sug-dots b { width: 3.4px; height: 3.4px; border-radius: 50%; background: #B58A4E; display: block; }
+.sugar-chip.on .sug-dots { border-color: rgba(255, 255, 255, .6); }
+.sugar-chip.on .sug-dots b { background: #FFF4DC; }
+
+/* 清空按钮 */
+.btn.clear-btn { display: inline-flex; align-items: center; gap: 2px; padding: 6px 10px; border-radius: 99px; background: #F6EEDB; border: 1px solid var(--line); color: #6B6252; font-size: 12px; font-weight: 700; }
+.btn.clear-btn .em-ic { width: .95em; height: .95em; }
+@media (min-width: 760px) { .btn.clear-btn { font-size: 13.5px; padding: 8px 13px; } }
+
+/* 杯子预览略放大 */
+.cup-preview { width: 50px; height: 60px; }
+.cup-preview svg { width: 46px; height: 58px; }
+@media (min-width: 760px) { .cup-preview { width: 62px; height: 76px; } .cup-preview svg { width: 56px; height: 70px; } }
+
+/* 摇茶条：刻度 + 绿区文字 */
+.shake-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(120, 100, 60, .22); z-index: 1; }
+.shake-fill { z-index: 2; }
+.shake-zone { z-index: 3; }
+.shake-zone-lab { position: absolute; left: 70%; width: 22%; top: 0; bottom: 0; text-align: center; font-style: normal; font-size: 8.5px; line-height: 16px; font-weight: 800; color: #35501F; letter-spacing: 1px; z-index: 4; pointer-events: none; }
+@media (min-width: 760px) { .shake-zone-lab { font-size: 10px; line-height: 16px; } }
+
+/* 主按钮：图标 + 文字 */
+.serve-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.serve-btn .em-ic { width: 1.3em; height: 1.3em; }
+.serve-btn .em-ic svg .k { stroke: #6B6252; }
+.serve-btn.ready .em-ic svg .k { stroke: #FFFDF6; }

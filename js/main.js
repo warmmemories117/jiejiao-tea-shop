@@ -87,16 +87,46 @@
     });
   }
 
+  // ---------- 音频解锁：加载即试播；被系统拦住时，任意一次触碰 / 按键 / 滚动都能起播 ----------
+  function audioRunning() {
+    try { return window.SFX && SFX.songInfo && SFX.songInfo().ctx === 'running'; } catch (e) { return false; }
+  }
+  function updateSoundHint() {
+    var h = document.getElementById('soundHint');
+    if (h) h.classList.toggle('hidden', audioRunning() || UI.screen !== 'title');
+  }
+  function tryAudio() {
+    try {
+      if (window.SFX) { SFX.unlock(); if (UI.syncAudio) UI.syncAudio(); }
+    } catch (e) {}
+    if (!audioRunning()) setTimeout(updateSoundHint, 350); else updateSoundHint();
+  }
+  UI.kickAudio = tryAudio;
+
   function boot() {
+    // 开发/测试静音：URL 加 ?mute=1（或 #mute）时整个页面不发声，避免多标签叠音
+    try { if (/[?&#]mute(=1)?(&|$|#)/.test(location.search + location.hash) || location.hash === '#mute') window.__MUTE = true; } catch (e) {}
     UI.screen = 'title';
     UI.render();
     bindKeys();
-    // 浏览器要求首次触摸/点击后才能出声：第一下手势时解锁并播标题页配乐
-    var kick = function () {
-      try { if (window.SFX) { SFX.unlock(); if (UI.syncAudio) UI.syncAudio(); } } catch (e) {}
-    };
-    document.addEventListener('pointerdown', kick, { capture: true, once: true });
-    document.addEventListener('keydown', kick, { capture: true, once: true });
+    // 把文字里的 emoji 换成水墨小插画（并持续监听新增内容）
+    try { if (window.EMO) { EMO.scan(document.getElementById('app')); EMO.start(); } } catch (e) {}
+    // 一进来就尝试自动播放（环境允许就直接响）
+    tryAudio(); setTimeout(tryAudio, 250); setTimeout(tryAudio, 900); setTimeout(updateSoundHint, 500);
+    var hintPolls = 0;
+    var hintTimer = setInterval(function () {
+      updateSoundHint();
+      if (audioRunning() || ++hintPolls > 24) clearInterval(hintTimer);
+    }, 500);
+    // 第一下任意交互（点 / 按 / 触摸 / 滚轮 / 滑动 / 点击）时解锁
+    var kick = function () { if (!audioRunning()) tryAudio(); };
+    ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'wheel'].forEach(function (ev) {
+      document.addEventListener(ev, kick, { capture: true, passive: true });
+    });
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('focus', kick);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tryAudio(); });
+    window.addEventListener('pageshow', function () { tryAudio(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

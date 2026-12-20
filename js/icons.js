@@ -2,50 +2,72 @@
 window.IC = (function () {
   var uid = 0;
 
-  function cupSVG(baseId, topId, sugarId, size) {
+  function cupSVG(baseId, topId, sugarId, size, opts) {
+    opts = opts || {};
     var b = D.BASE_MAP[baseId], t = D.TOP_MAP[topId];
     var liquid = b ? b.color : '#E8DFC8';
     var ink = b ? b.ink : '#9C8F62';
-    var topColor = t ? t.color : '#DDD';
-    var topInk = t ? t.ink : '#999';
-    var kind = t ? t.kind : 'dot';
     var id = 'cp' + (++uid);
     var s = size || 64;
+    var hot = opts.hot || opts.ice === 'hot';
+
+    // 配料：每种配料有专属的杯内画法（item-art.js 的 IC.cupTops），没有则退回旧的圆点/方块
     var tops = '';
-    if (kind === 'foam') {
-      tops = '<path d="M13,36 Q20,28 30,33 Q40,27 51,34 L50,44 Q32,48 14,44 Z" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1.4"/>' +
-             '<circle cx="23" cy="36" r="2.2" fill="#fff" opacity=".55"/><circle cx="38" cy="34" r="1.8" fill="#fff" opacity=".5"/>';
-    } else if (kind === 'cube') {
-      var pts = [[22,66],[31,70],[40,65],[27,60],[36,58],[44,71]];
-      pts.forEach(function (p) {
-        tops += '<rect x="' + (p[0] - 3.4) + '" y="' + (p[1] - 3.4) + '" width="6.8" height="6.8" rx="1.6" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1" transform="rotate(' + ((p[0] * 7) % 40 - 20) + ' ' + p[0] + ' ' + p[1] + ')"/>';
-      });
-    } else {
-      var dots = [[22,66,3.4],[30,71,3.2],[38,65,3.4],[45,69,3.0],[33,61,2.8],[26,58,2.4]];
-      dots.forEach(function (p) {
-        tops += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1"/>';
-      });
+    var fn = window.IC && IC.cupTops && IC.cupTops[topId];
+    if (fn) tops = fn();
+    else if (t) {
+      var topColor = t.color, topInk = t.ink, kind = t.kind;
+      if (kind === 'foam') tops = '<path d="M13,36 Q20,28 30,33 Q40,27 51,34 L50,44 Q32,48 14,44 Z" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1.4"/>';
+      else if (kind === 'cube') [[22,66],[31,70],[40,65],[27,60],[36,58],[44,71]].forEach(function (c) { tops += '<rect x="' + (c[0]-3.4) + '" y="' + (c[1]-3.4) + '" width="6.8" height="6.8" rx="1.6" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1"/>'; });
+      else [[22,66,3.4],[30,71,3.2],[38,65,3.4],[45,69,3.0],[33,61,2.8],[26,58,2.4]].forEach(function (c) { tops += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="' + topColor + '" stroke="' + topInk + '" stroke-width="1"/>'; });
     }
+
+    // 冰块（少冰 1 块 / 正常冰 3 块）
+    var ice = '';
+    var cubes = opts.ice === 'normal' ? [[21, 37, -12], [32, 34.5, 8], [40, 39, -6]] : (opts.ice === 'less' ? [[28, 36, 9]] : []);
+    cubes.forEach(function (c) {
+      ice += '<rect x="' + (c[0] - 4.2) + '" y="' + (c[1] - 4.2) + '" width="8.4" height="8.4" rx="2" fill="rgba(255,255,255,.62)" stroke="#B9CFDB" stroke-width="1.2" transform="rotate(' + c[2] + ' ' + c[0] + ' ' + c[1] + ')"/>' +
+        '<path d="M' + (c[0] - 2.4) + ' ' + (c[1] - 2) + ' l2.6 -1.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" transform="rotate(' + c[2] + ' ' + c[0] + ' ' + c[1] + ')"/>';
+    });
+
     var sugarTag = '';
     if (sugarId) {
-      var sg = D.SUGAR_MAP[sugarId];
       var n = { s0: 0, s30: 1, s50: 2, s70: 3, s100: 4 }[sugarId] || 0;
-      for (var i = 0; i < 4; i++) {
-        sugarTag += '<circle cx="' + (21 + i * 6) + '" cy="79.5" r="1.7" fill="' + (i < n ? '#fff' : 'rgba(255,255,255,.28)') + '"/>';
-      }
-      sugarTag = '<g>' + sugarTag + '</g>';
+      for (var i = 0; i < 4; i++) sugarTag += '<circle cx="' + (21 + i * 6) + '" cy="79.5" r="1.7" fill="' + (i < n ? 'rgba(255,253,245,.95)' : 'rgba(255,253,245,.28)') + '"/>';
     }
+
+    // 热气（热饮）
+    var steam = '';
+    if (hot) {
+      steam = '<g stroke="#B9AE97" stroke-width="2" fill="none" stroke-linecap="round" opacity=".85">' +
+        '<path d="M22 14c-2-2.4 2-3.4 0-6s2-3.4 0-6"/><path d="M32 15c-2-2.4 2-3.4 0-6s2-3.4 0-6"/><path d="M42 14c-2-2.4 2-3.4 0-6s2-3.4 0-6"/></g>';
+    }
+
+    // 吸管（默认有；热饮无；带盖时从盖顶穿出）
+    var straw = '';
+    if (!hot && !opts.noStraw) straw = '<line x1="40" y1="22" x2="50" y2="3" stroke="#C97B4A" stroke-width="4.6" stroke-linecap="round"/>';
+
+    // 杯盖
+    var lid = '';
+    if (opts.lid) {
+      lid = '<path d="M9 19 Q32 9 55 19 L55 25 Q55 27 53 27 L11 27 Q9 27 9 25 Z" fill="#FFFDF8" stroke="#4A4336" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M15 19 Q32 13 49 19" fill="none" stroke="#4A4336" stroke-width="1.4" opacity=".45"/>' +
+        '<rect x="8.5" y="24" width="47" height="5" rx="2.5" fill="#F4ECD8" stroke="#4A4336" stroke-width="1.8"/>';
+    }
+
     return '<svg class="cup-svg" width="' + s + '" height="' + Math.round(s * 1.25) + '" viewBox="0 0 64 84" aria-hidden="true">' +
       '<defs><clipPath id="' + id + '"><path d="M13,24 L51,24 L45.5,76 Q45,80 41,80 L23,80 Q19,80 18.5,76 Z"/></clipPath></defs>' +
-      '<line x1="40" y1="22" x2="50" y2="3" stroke="#C97B4A" stroke-width="4.6" stroke-linecap="round"/>' +
+      steam + straw +
       '<g clip-path="url(#' + id + ')">' +
         '<rect x="8" y="24" width="48" height="58" fill="#FBF7EE"/>' +
         '<rect x="8" y="33" width="48" height="52" fill="' + liquid + '"/>' +
         '<rect x="8" y="33" width="48" height="4" fill="' + ink + '" opacity=".25"/>' +
-        tops + sugarTag +
+        tops + ice + sugarTag +
       '</g>' +
       '<path d="M13,24 L51,24 L45.5,76 Q45,80 41,80 L23,80 Q19,80 18.5,76 Z" fill="none" stroke="#4A4336" stroke-width="2" stroke-linejoin="round" opacity=".55"/>' +
-      '<rect x="9" y="17" width="46" height="8" rx="4" fill="#FFFDF8" stroke="#4A4336" stroke-width="2" opacity=".8"/>' +
+      '<rect x="9" y="17" width="46" height="8" rx="4" fill="#FFFDF8" stroke="#4A4336" stroke-width="2" opacity=".82"/>' +
+      lid +
+      (opts.lid && !hot ? '<line x1="41" y1="20" x2="48" y2="3" stroke="#C97B4A" stroke-width="4.4" stroke-linecap="round"/>' : '') +
       '</svg>';
   }
 

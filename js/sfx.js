@@ -7,6 +7,7 @@ window.SFX = (function () {
   var ROOTS = [130.81, 146.83, 164.81, 196.0];
 
   function ensure() {
+    if (window.__MUTE) return null;
     if (ctx) return ctx;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -212,7 +213,7 @@ window.SFX = (function () {
   function startSynthMusic(mode) {
     if (!musicOn) { stopMusic(); return; }
     if (!ensure()) return;
-    try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
+    try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {}
     if (window.SONG) {
       if (startSong(mode)) { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } return; }
     }
@@ -256,7 +257,8 @@ window.SFX = (function () {
       var w = c.wait; c.wait = null; (w || []).forEach(function (f) { try { f(buf); } catch (e) {} });
     };
     try {
-      fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      var real = (window.EMBED_MUSIC && window.EMBED_MUSIC[url]) || url;   // 单文件版：内嵌的 data URL
+      fetch(real).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
         .then(function (ab) {
           var pr = ctx.decodeAudioData(ab, function (b) { done(b); }, function () { done(null); });
           if (pr && pr.then) pr.then(function (b) { done(b); }).catch(function () { done(null); });
@@ -290,7 +292,7 @@ window.SFX = (function () {
   function playScene(scene, synthMode) {
     if (!musicOn) { stopMusic(); return; }
     if (!ensure()) return;
-    try { if (ctx.state === 'suspended' && !hiddenPaused) ctx.resume(); } catch (e) {}
+    try { if (ctx.state !== 'running' && ctx.state !== 'closed' && !hiddenPaused) ctx.resume(); } catch (e) {}
     if (mpCur && mpCur.key === scene) return;   // 同一场景正在放 MP3：保持（后台回来也是）
     var token = ++mpToken;
     var list = mpFiles(scene);
@@ -358,9 +360,9 @@ window.SFX = (function () {
     document.addEventListener('resume', function () { resumeAll(); });
   } catch (e) {}
 
-  function setSfx(on) { sfxOn = !!on; }
-  function setMusic(on) { musicOn = !!on; if (!musicOn) stopMusic(); }
-  function unlock() { if (!ensure()) return; try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
+  function setSfx(on) { sfxOn = window.__MUTE ? false : !!on; }
+  function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
+  function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} }
 
   return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpCur ? mpCur.key : null, url: mpCur ? mpCur.url : null, cached: Object.keys(mpCache).map(function (k) { return k + ':' + (mpCache[k].buf ? 'ok' : mpCache[k].err ? 'miss' : '?'); }) }; }, isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
