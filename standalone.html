@@ -2757,7 +2757,7 @@ window.SFX = (function () {
   var mpSeen = {};                      // url → 'miss' | 'ok'
   var mpToken = 0, mpScene = null, mpKey = null, mpUrl = null, mpKind = null; // 'el' | 'buf' | null
   var mpEl = null, mpBuf = null, mpBufCache = {}, mpBufPos = null;
-  var mpPendingScene = null, mpDbg = [];
+  var mpPendingScene = null, mpDbg = [], mpWantScene = 'title', mpWantSynth = 'prep';
   function mpLog(x) { try { mpDbg.push(x); if (mpDbg.length > 30) mpDbg.shift(); } catch (e) {} }
 
   function mpFiles(scene) {
@@ -2875,6 +2875,7 @@ window.SFX = (function () {
   function mpPlayEl(el) { try { var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 
   function playScene(scene, synthMode) {
+    mpWantScene = scene; mpWantSynth = synthMode || 'prep';
     if (!musicOn) { stopMusic(); return; }
     if (!ensure()) return;   // 静音测试模式：不建音频环境
     try { if (ctx.state !== 'running' && ctx.state !== 'closed' && !hiddenPaused) ctx.resume(); } catch (e) {}
@@ -2948,6 +2949,32 @@ window.SFX = (function () {
     playScene(scene, synthMode);
     return true;
   }
+  // 手势里同步起播：iOS 要求 play() 在用户手势的同步调用栈里调用。
+  // 只对「已确认存在（HEAD ok）」的候选出手，不猜、不探测。
+  function gestureStart() {
+    if (!musicOn || mpEl || mpBuf) return false;
+    var list = mpFiles(mpWantScene); if (!list.length) return false;
+    var cand = null, idx = -1;
+    for (var i = 0; i < list.length; i++) { if (mpSeen[list[i]] === 'ok') { cand = list[i]; idx = i; break; } }
+    if (!cand) return false;
+    // 如果前面还有更高优先级的候选存在（ok），选它
+    for (var k = 0; k < idx; k++) { if (mpSeen[list[k]] === 'ok') { cand = list[k]; break; } }
+    var a;
+    try { a = new Audio(); } catch (e) { return false; }
+    a.preload = 'auto'; a.loop = true; a.setAttribute('playsinline', ''); try { a.volume = 0.9; } catch (e) {}
+    try { a.src = mpRealUrl(cand); a.play(); } catch (e) { return false; }
+    mpLog('gesture-start ' + cand);
+    var url = cand;
+    setTimeout(function () {
+      if (!a.paused && a.currentTime > 0.05) {
+        mpLog('gesture-ok ' + url); mpSeen[url] = 'ok';
+        mpToken++; mpPendingScene = null;
+        mpClearSynth(); mpStopCurrent(0.2);
+        mpEl = a; mpKind = 'el'; mpKey = mpWantScene; mpUrl = url; mpScene = mpWantScene;
+      } else { try { a.pause(); } catch (e) {} mpLog('gesture-fail ' + url); }
+    }, 800);
+    return true;
+  }
   // 旧接口保留：按屏幕给个默认场景
   function startMusic(mode) { playScene(mode === 'service' ? 'service' : 'prep', mode); }
 
@@ -3005,7 +3032,7 @@ window.SFX = (function () {
 
   function setSfx(on) { sfxOn = window.__MUTE ? false : !!on; }
   function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
-  function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} }
+  function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} try { gestureStart(); } catch (e) {} }
 
   return { ctxInfo: function () { return ctx ? { state: ctx.state, time: +ctx.currentTime.toFixed(2), sr: ctx.sampleRate } : null; }, dbg: function () { return mpDbg.slice(); }, heal: heal, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: null }; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
