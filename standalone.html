@@ -2905,8 +2905,9 @@ window.SFX = (function () {
   function unlock() {
     if (!ensure()) return;
     try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {}
-    // 手势里同步再试一次：<audio> 之前被自动播放策略拦住的话，这一下就能开始
-    if (musicOn && audio && audio.paused && audioKey === sceneNow) mpPlay();
+    // 手势后再试一次：<audio> 之前被自动播放策略拦住的话，这一下就能开始
+    // （放到 setTimeout(0)：现代 iOS 的用户激活状态能维持几秒；同步在手势里 play() 在部分内嵌 WebView 会卡死线程）
+    if (musicOn && audio && audio.paused && audioKey === sceneNow) setTimeout(mpPlay, 0);
   }
 
   return { ctxInfo: function () { return ctx ? { state: ctx.state, time: +ctx.currentTime.toFixed(2), sr: ctx.sampleRate } : null; }, dbg: function () { return mpDbg.slice(); }, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: sceneNow, cur: audioKey, url: audioUrl, kind: audio ? (audio.paused ? 'el-paused' : 'el') : (mpSynthActive() ? 'synth' : null), time: audio ? +audio.currentTime.toFixed(1) : -1, paused: audio ? audio.paused : null, cached: Object.keys(mpSeen) }; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
