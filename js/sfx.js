@@ -222,8 +222,7 @@ window.SFX = (function () {
     if (!musicTimer) { nextT = ctx.currentTime + 0.1; musicTimer = setInterval(sched, 200); }
   }
 
-  // ---------- 场景 MP3：WebAudio 缓冲解码（12 秒超时）→ 失败回退合成曲《甲論乙駁》 ----------
-  // 说明：不用 <audio> 元素做探测/试播——iOS 上反复新建再丢弃 audio 元素会打断 AudioContext 的音频会话（interrupted，时钟停走）。
+  // ---------- 场景 MP3：① <audio> 直接播放（不接 AudioContext，iOS 稳）→ ② WebAudio 缓冲解码 → ③ 合成曲 ----------
   var MP_FILES = {
     title:        ['music/title.mp3', 'music/title.m4a'],
     prep:         ['music/prep.mp3', 'music/prep.m4a', 'music/title.mp3'],
@@ -238,9 +237,9 @@ window.SFX = (function () {
     lesson:       ['music/lesson.mp3'],
     event:        ['music/event.mp3']
   };
-  var mpSeen = {};                      // url → 'miss'（确定 404）
-  var mpToken = 0, mpScene = null, mpKey = null, mpUrl = null, mpKind = null; // 'buf' | null
-  var mpBuf = null, mpBufCache = {}, mpBufPos = null;
+  var mpSeen = {};                      // url → 'miss' | 'ok'
+  var mpToken = 0, mpScene = null, mpKey = null, mpUrl = null, mpKind = null; // 'el' | 'buf' | null
+  var mpEl = null, mpBuf = null, mpBufCache = {}, mpBufPos = null;
   var mpPendingScene = null, mpDbg = [];
   function mpLog(x) { try { mpDbg.push(x); if (mpDbg.length > 30) mpDbg.shift(); } catch (e) {} }
 
@@ -252,16 +251,60 @@ window.SFX = (function () {
   function mpRealUrl(u) { return (window.EMBED_MUSIC && window.EMBED_MUSIC[u]) || u; }
 
   function mpStopCurrent(fade) {
-    if (!mpBuf) return;
-    var b = mpBuf; mpBuf = null;
-    try {
-      var t = ctx.currentTime;
-      if (fade > 0) { b.gain.gain.cancelScheduledValues(t); b.gain.gain.setValueAtTime(b.gain.gain.value || 0.9, t); b.gain.gain.linearRampToValueAtTime(0.0001, t + fade); b.src.stop(t + fade + 0.05); }
-      else b.src.stop();
-    } catch (e) {}
+    var el = mpEl; mpEl = null;
+    if (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} }
+    if (mpBuf) {
+      var b = mpBuf; mpBuf = null;
+      try {
+        var t = ctx.currentTime;
+        if (fade > 0) { b.gain.gain.cancelScheduledValues(t); b.gain.gain.setValueAtTime(b.gain.gain.value || 0.9, t); b.gain.gain.linearRampToValueAtTime(0.0001, t + fade); b.src.stop(t + fade + 0.05); }
+        else b.src.stop();
+      } catch (e) {}
+    }
   }
 
-  /* 缓冲解码（并发请求共享同一个 Promise；12 秒超时；404 则立刻记为 miss） */
+  /* HEAD 探测：是否 404（1.2 秒超时，超时按 unknown 处理 → 仍然尝试） */
+  function mpHead(url, cb) {
+    if (mpSeen[url]) { cb(mpSeen[url]); return; }
+    if (window.EMBED_MUSIC && window.EMBED_MUSIC[url]) { cb('ok'); return; }
+    var done = false;
+    var fin = function (v) { if (done) return; done = true; cb(v); };
+    var tm = setTimeout(function () { fin('unknown'); }, 1200);
+    try {
+      fetch(url, { method: 'HEAD' }).then(function (r) { clearTimeout(tm); if (r.ok) mpSeen[url] = 'ok'; else mpSeen[url] = 'miss'; fin(r.ok ? 'ok' : 'miss'); })
+        .catch(function () { clearTimeout(tm); fin('unknown'); });
+    } catch (e) { clearTimeout(tm); fin('unknown'); }
+  }
+
+  /* ① <audio> 直接播放（不接 WebAudio → 不受 ctx 打断影响）。真开始播放才算成功 */
+  function mpTryElement(url, cb) {
+    if (!(window.EMBED_MUSIC && window.EMBED_MUSIC[url]) && mpSeen[url] === 'miss') { cb(null, 'miss'); return; }
+    var a;
+    try { a = new Audio(); } catch (e) { cb(null, 'fail'); return; }
+    a.preload = 'auto'; a.loop = true; a.setAttribute('playsinline', '');
+    try { a.volume = 0.9; } catch (e) {}
+    var done = false;
+    var fin = function (el, kind) { if (done) return; done = true; try { a.onplaying = a.onerror = a.oncanplay = a.onloadedmetadata = null; } catch (e) {} cb(el, kind || null); };
+    a.addEventListener('error', function () { if (a.error && a.error.code === 4) mpSeen[url] = 'miss'; mpLog('el-error' + (a.error ? a.error.code : '') + ' ' + url); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} fin(null, 'miss'); });
+    var started = function () {
+      if (done) return;
+      mpSeen[url] = 'ok'; mpLog('el-ok ' + url); fin(a, null);
+    };
+    var kick = function () { try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    a.addEventListener('loadedmetadata', function () { if (!done) kick(); });
+    a.addEventListener('canplay', function () { if (!done) kick(); });
+    a.addEventListener('playing', started);
+    try { a.src = mpRealUrl(url); a.load(); } catch (e) { fin(null, 'fail'); return; }
+    kick();
+    // 1.3 秒后看是否真的在走（未解锁/被策略拦住 → 不算成功）
+    setTimeout(function () {
+      if (done) return;
+      if (!a.paused && a.currentTime > 0.05) started();
+      else { mpLog('el-blocked ' + url); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} fin(null, 'blocked'); }
+    }, 1300);
+  }
+
+  /* ② WebAudio 缓冲解码（12 秒超时；超时后 15 秒可重试；404 永久 miss） */
   function mpLoadBuffer(url, cb) {
     if (mpSeen[url] === 'miss') { cb(null); return; }
     var c = mpBufCache[url];
@@ -299,7 +342,7 @@ window.SFX = (function () {
     if (mpBufPos && mpBufPos.url === url) off = Math.min(mpBufPos.pos, Math.max(0, buf.duration - 1));
     src.start(t, off);
     mpBuf = { src: src, gain: g, url: url, t0: t - off };
-    mpKind = 'buf'; mpKey = key; mpUrl = url; mpScene = key; mpBufPos = null;
+    mpKind = 'buf'; mpKey = key; mpUrl = url; mpScene = key; mpBufPos = null; mpEl = null;
   }
   function mpClearSynth() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
@@ -312,13 +355,15 @@ window.SFX = (function () {
     mpStopCurrent(0.18);
     startSynthMusic(synthMode || 'prep');
   }
+  function mpPlayEl(el) { try { var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
 
   function playScene(scene, synthMode) {
     if (!musicOn) { stopMusic(); return; }
     if (!ensure()) return;   // 静音测试模式：不建音频环境
     try { if (ctx.state !== 'running' && ctx.state !== 'closed' && !hiddenPaused) ctx.resume(); } catch (e) {}
-    // 同一场景：保持/继续（被后台暂停过则从原位置恢复）
-    if (mpKey === scene && (mpBuf || (mpKind === 'buf' && mpBufPos))) {
+    // 同一场景：保持/继续（被后台暂停/被策略拦过则再 play 一次；缓冲模式从原位置恢复）
+    if (mpKey === scene && (mpEl || mpBuf || (mpKind === 'buf' && mpBufPos))) {
+      if (mpEl && mpEl.paused) mpPlayEl(mpEl);
       if (!mpBuf && mpBufPos && mpBufPos.url === mpUrl) { var cc0 = mpBufCache[mpUrl]; if (cc0 && cc0.buf) mpStartBuffer(cc0.buf, mpUrl, scene, synthMode); }
       return;
     }
@@ -330,38 +375,47 @@ window.SFX = (function () {
     var keepCurrent = function () {
       mpPendingScene = null;
       mpKey = scene; mpScene = scene;
-      if (!mpBuf && mpKind === 'buf') { var cc2 = mpBufCache[mpUrl]; if (cc2 && cc2.buf) mpStartBuffer(cc2.buf, mpUrl, scene, synthMode); }
+      if (mpEl && mpEl.paused) mpPlayEl(mpEl);
+      if (!mpBuf && mpEl === null && mpKind === 'buf') { var cc2 = mpBufCache[mpUrl]; if (cc2 && cc2.buf) mpStartBuffer(cc2.buf, mpUrl, scene, synthMode); }
     };
     var tryStart = function (i) {
       if (token !== mpToken) return;
       if (i >= list.length) { mpToSynth(synthMode); return; }
       var url = list[i];
-      mpLoadBuffer(url, function (buf) {
+      mpHead(url, function (st) {
         if (token !== mpToken) return;
-        if (!buf) { tryStart(i + 1); return; }
-        mpLog('buf-ok ' + url);
-        if (mpUrl === url && mpKey && mpKind === 'buf') { keepCurrent(); return; }   // 同一首跨场景：不重头
-        mpPendingScene = null;
-        mpClearSynth();
-        mpStopCurrent(0.25);
-        mpStartBuffer(buf, url, scene, synthMode);
+        if (st === 'miss') { mpLog('head-miss ' + url); tryStart(i + 1); return; }
+        mpTryElement(url, function (el, kind) {
+          if (token !== mpToken) { if (el) { try { el.pause(); } catch (e) {} } return; }
+          if (el) {
+            if (mpUrl === url && mpKey && mpKind === 'el' && mpEl) { try { el.pause(); } catch (e) {} keepCurrent(); return; }
+            mpPendingScene = null; mpClearSynth(); mpStopCurrent(0.25);
+            mpEl = el; mpKind = 'el'; mpKey = scene; mpUrl = url; mpScene = scene;
+            mpLog('adopt-el ' + url);
+            mpPlayEl(el);
+            return;
+          }
+          if (kind === 'miss') { tryStart(i + 1); return; }
+          // ③ 元素放不了（被拦/不支持）→ 试 WebAudio 缓冲
+          mpLoadBuffer(url, function (buf) {
+            if (token !== mpToken) return;
+            if (!buf) { tryStart(i + 1); return; }
+            mpLog('buf-ok ' + url);
+            if (mpUrl === url && mpKey && mpKind === 'buf') { keepCurrent(); return; }
+            mpPendingScene = null; mpClearSynth(); mpStopCurrent(0.25);
+            mpStartBuffer(buf, url, scene, synthMode);
+          });
+        });
       });
     };
-    // 当前这首也在本场景候选里：前面若有更高优先级文件存在才换（HEAD 探测 1.2 秒超时，不打断播放），否则续播同一首
+    // 当前这首也在本场景候选里：前面若有更高优先级文件存在才换，否则续播同一首
     if (mpUrl && list.indexOf(mpUrl) >= 0) {
       var earlier = list.slice(0, list.indexOf(mpUrl));
       if (!earlier.length) { keepCurrent(); return; }
       (function probe(i, found) {
         if (token !== mpToken) return;
         if (i >= earlier.length) { if (found) tryStart(0); else keepCurrent(); return; }
-        if (mpSeen[earlier[i]] === 'miss') { probe(i + 1, found); return; }
-        var pDone = false;
-        var pNext = function (ok) { if (pDone || token !== mpToken) return; pDone = true; probe(i + 1, found || ok); };
-        var pTimer = setTimeout(function () { pNext(false); }, 1200);
-        try {
-          fetch(earlier[i], { method: 'HEAD' }).then(function (r) { if (!r.ok) mpSeen[earlier[i]] = 'miss'; clearTimeout(pTimer); pNext(r.ok); })
-            .catch(function () { clearTimeout(pTimer); pNext(false); });
-        } catch (e) { clearTimeout(pTimer); pNext(false); }
+        mpHead(earlier[i], function (st) { probe(i + 1, found || st === 'ok'); });
       })(0, false);
       return;
     }
@@ -371,8 +425,7 @@ window.SFX = (function () {
   function heal(scene, synthMode) {
     if (!musicOn || !ctx) return false;
     try { if (ctx.state !== 'running') return false; } catch (e) { return false; }
-    if (mpBuf || songTimer || musicTimer) return false;
-    if (mpPendingScene) return false;
+    if (mpEl || mpBuf || songTimer || musicTimer || mpPendingScene) return false;
     mpLog('heal ' + scene);
     mpToken++;
     playScene(scene, synthMode);
@@ -397,6 +450,7 @@ window.SFX = (function () {
       var pos = ctx.currentTime - songT0;
       if (pos >= 0 && pos < songDur) songResume = { mode: musicMode, pos: pos, idx: songIdx };
     }
+    if (mpEl) { try { mpEl.pause(); } catch (e) {} }
     if (mpBuf) {
       try { mpBufPos = { url: mpBuf.url, pos: Math.max(0, ctx.currentTime - mpBuf.t0) % (mpBuf.src.buffer ? mpBuf.src.buffer.duration : 1) }; } catch (e) { mpBufPos = null; }
       try { mpBuf.src.stop(); } catch (e) {}
@@ -411,12 +465,14 @@ window.SFX = (function () {
     if (!hiddenPaused) return;
     hiddenPaused = false;
     if (ctx) { try { ctx.resume(); } catch (e) {} }
+    if (mpEl) mpPlayEl(mpEl);
     if (window.UI && window.UI.syncAudio) window.UI.syncAudio();
   }
   function hardStop() {
     // 页面真的要走了：停掉所有计时器并暂停音频
     hiddenPaused = true; songResume = null;
     mpToken++; mpPendingScene = null;
+    if (mpEl) { try { mpEl.pause(); } catch (e) {} }
     if (mpBuf) { try { mpBuf.src.stop(); } catch (e) {} mpBuf = null; mpBufPos = null; }
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (songTimer) { clearInterval(songTimer); songTimer = null; }
@@ -434,5 +490,5 @@ window.SFX = (function () {
   function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
   function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} }
 
-  return { ctxInfo: function () { return ctx ? { state: ctx.state, time: +ctx.currentTime.toFixed(2), sr: ctx.sampleRate } : null; }, dbg: function () { return mpDbg.slice(); }, heal: heal, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpBuf ? false : null, ready: -1, time: mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1, vol: mpBuf && mpBuf.gain ? +mpBuf.gain.gain.value.toFixed(2) : null }; },   isMusic: function () { return musicOn; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
+  return { ctxInfo: function () { return ctx ? { state: ctx.state, time: +ctx.currentTime.toFixed(2), sr: ctx.sampleRate } : null; }, dbg: function () { return mpDbg.slice(); }, heal: heal, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: null }; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
