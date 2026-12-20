@@ -266,13 +266,13 @@ window.SFX = (function () {
     if (mpSeen[url] === 'miss') { cb(null); return; }
     var c = mpBufCache[url];
     if (c && c.buf) { cb(c.buf); return; }
-    if (c && c.err) { cb(null); return; }
+    if (c && c.err && !(c.retryAt && Date.now() >= c.retryAt)) { cb(null); return; }
     if (c && c.wait) { c.wait.push(cb); return; }
     c = mpBufCache[url] = { wait: [cb] };
     var called = false;
     var fin = function (buf, isMiss) {
       if (called) return; called = true;
-      if (buf) c.buf = buf; else { c.err = true; if (isMiss) mpSeen[url] = 'miss'; }
+      if (buf) { c.buf = buf; } else { c.err = true; c.retryAt = isMiss ? 0 : (Date.now() + 15000); if (isMiss) mpSeen[url] = 'miss'; }
       var w = c.wait; c.wait = null; (w || []).forEach(function (f) { try { f(buf); } catch (e) {} });
     };
     var timer = setTimeout(function () { mpLog('buf-timeout ' + url); fin(null); }, 12000);
