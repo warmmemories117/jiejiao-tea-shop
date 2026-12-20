@@ -2802,7 +2802,7 @@ window.SFX = (function () {
     try { a.volume = 0.9; } catch (e) {}
     var done = false;
     var fin = function (el, kind) { if (done) return; done = true; try { a.onplaying = a.onerror = a.oncanplay = a.onloadedmetadata = null; } catch (e) {} cb(el, kind || null); };
-    a.addEventListener('error', function () { if (a.error && a.error.code === 4) mpSeen[url] = 'miss'; mpLog('el-error' + (a.error ? a.error.code : '') + ' ' + url); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} fin(null, 'miss'); });
+    a.addEventListener('error', function () { if (a.error && a.error.code === 4) mpSeen[url] = 'miss'; mpLog('el-error' + (a.error ? a.error.code : '') + ' ' + url); try { a.pause(); } catch (e) {} fin(null, 'miss'); });
     var started = function () {
       if (done) return;
       mpSeen[url] = 'ok'; mpLog('el-ok ' + url); fin(a, null);
@@ -2817,7 +2817,7 @@ window.SFX = (function () {
     setTimeout(function () {
       if (done) return;
       if (!a.paused && a.currentTime > 0.05) started();
-      else { mpLog('el-blocked ' + url); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} fin(null, 'blocked'); }
+      else { mpLog('el-blocked ' + url); try { a.pause(); } catch (e) {} fin(null, 'blocked'); }   // 不 reset src（避免打断音频会话）
     }, 1300);
   }
 
