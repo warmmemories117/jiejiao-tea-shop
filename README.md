@@ -61,7 +61,7 @@ tea-shop/
 │   ├── build_song.js.py    把 MIDI 转成 js/song.js（音符表）
 │   ├── build_doc.js        生成说明文档（数据表自动生成）
 │   ├── build_doc_html.py   md → 带样式 HTML
-│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v3.0.1.zip）
+│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v3.2.zip）
 └── README.md
 ```
 

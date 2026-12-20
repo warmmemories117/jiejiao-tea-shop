@@ -762,8 +762,8 @@ window.GAME = (function () {
     var u = r.unlock || {};
     var lacks = [];
     if (u.rep && s.rep < u.rep) lacks.push('口碑 ' + u.rep.toFixed(1) + '★');
-    if (u.cost && s.money < u.cost) lacks.push('¥' + u.cost);
-    if (lacks.length) return { state: 'need', why: '还差 ' + lacks.join('、') };
+    if (u.cost && s.money < u.cost) lacks.push('钱 ¥' + G.fmt(Math.round((u.cost - s.money) * 10) / 10));
+    if (lacks.length) return { state: 'need', why: '还差 ' + lacks.join('、') + '（研发出价 ¥' + G.fmt(u.cost || 0) + '）' };
     return { state: 'ok', cost: u.cost || 0, rep: u.rep || 0 };
   };
   GAME.research = function (recipeId) {
@@ -842,7 +842,7 @@ window.GAME = (function () {
     if (s.stores.some(function (st) { return st.locId === locId; })) return { state: 'owned' };
     var lacks = [];
     if (s.rep < loc.reqRep) lacks.push('口碑 ' + loc.reqRep.toFixed(1) + '★');
-    if (s.money < loc.cost) lacks.push('¥' + loc.cost);
+    if (s.money < loc.cost) lacks.push('钱 ¥' + G.fmt(Math.round((loc.cost - s.money) * 10) / 10));
     // 可当店长的员工（非当前店长）
     var leads = Object.keys(s.staff).filter(function (id) { return !s.staff[id].lead; });
     if (!leads.length) lacks.push('一名可当店长的员工');

@@ -106,7 +106,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.1</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.2</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -301,6 +301,7 @@ window.UI = {
     ];
     var out = '<div class="tools">';
     items.forEach(function (it) { out += '<button class="tool" onclick="UI.openOverlay(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + it[2] + '</button>'; });
+    out += '<button class="tool" onclick="MINIGAME.open()"><span>🧋</span>小料合成</button>';
     out += '<button class="tool" onclick="UI.startTutorial(\'full\')"><span>🎓</span>引导</button>';
     out += '<button class="tool" onclick="UI.openOverlay(\'settings\')"><span>⚙️</span>设置</button>';
     return out + '</div>';
