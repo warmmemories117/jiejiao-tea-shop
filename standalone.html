@@ -2758,6 +2758,8 @@ window.SFX = (function () {
   var mpToken = 0, mpScene = null, mpKey = null, mpUrl = null, mpKind = null; // 'el' | 'buf'
   var mpEl = null, mpVolTimer = null, mpVolTarget = 0.9;
   var mpBuf = null, mpBufCache = {}, mpBufPos = null, mpSynthMode = 'prep', mpBufToken = 0;
+  var mpPendingScene = null, mpDbg = [];
+  function mpLog(x) { try { mpDbg.push(x); if (mpDbg.length > 30) mpDbg.shift(); } catch (e) {} }
 
   function mpFiles(scene) {
     var custom = window.MUSIC_FILES && window.MUSIC_FILES[scene];
@@ -2882,6 +2884,7 @@ window.SFX = (function () {
     musicMode = null; songResume = null;
   }
   function mpToSynth(synthMode) {
+    mpLog('to-synth'); mpPendingScene = null;
     mpToken++; mpKey = null; mpScene = null; mpUrl = null; mpKind = null;
     mpStopCurrent(0.18);
     startSynthMusic(synthMode || 'prep');
@@ -2900,8 +2903,11 @@ window.SFX = (function () {
     }
     var list = mpFiles(scene);
     if (!list.length) { mpToSynth(synthMode); return; }
+    if (mpPendingScene === scene) return;   // 这个场景已经有一条加载链在路上，别重复重启
+    mpPendingScene = scene;
     var token = ++mpToken, btoken = ++mpBufToken;
     var keepCurrent = function () {
+      mpPendingScene = null;
       mpKey = scene; mpScene = scene;
       if (mpEl && mpEl.paused) { try { var p1 = mpEl.play(); if (p1 && p1.catch) p1.catch(function () {}); } catch (e) {} }
       if (!mpBuf && mpEl === null && mpKind === 'buf') { var cc2 = mpBufCache[mpUrl]; if (cc2 && cc2.buf) mpStartBuffer(cc2.buf, mpUrl, scene, synthMode); }
@@ -2913,8 +2919,10 @@ window.SFX = (function () {
       mpTryElement(url, function (el, errKind) {
         if (token !== mpToken) { mpDrop(el); return; }
         if (el) {
+          mpLog('el-ok ' + url);
           // 同一首跨场景：不重头
-          if (mpUrl === url && mpKey && (mpEl === el || true) && (mpKind === 'el' || mpKind === 'buf')) { mpDrop(el); keepCurrent(); return; }
+          if (mpUrl === url && mpKey && (mpKind === 'el' || mpKind === 'buf')) { mpDrop(el); keepCurrent(); return; }
+          mpPendingScene = null;
           mpClearSynth();
           if (mpEl && mpEl !== el) mpStopCurrent(0.25); else if (mpBuf) mpStopCurrent(0.25);
           mpEl = el; mpKind = 'el'; mpKey = scene; mpUrl = url; mpScene = scene;
@@ -2923,10 +2931,13 @@ window.SFX = (function () {
           return;
         }
         // <audio> 不行 → ② 缓冲解码
+        mpLog('el-fail(' + (errKind || '?') + ') ' + url);
         mpLoadBuffer(url, function (buf) {
           if (token !== mpToken) return;
-          if (!buf) { tryStart(i + 1); return; }
+          if (!buf) { mpLog('buf-fail ' + url); tryStart(i + 1); return; }
+          mpLog('buf-ok ' + url);
           if (mpUrl === url && mpKey && mpKind === 'buf') { keepCurrent(); return; }
+          mpPendingScene = null;
           mpClearSynth();
           mpStopCurrent(0.25);
           mpStartBuffer(buf, url, scene, synthMode);
@@ -2955,7 +2966,7 @@ window.SFX = (function () {
   function startMusic(mode) { playScene(mode === 'service' ? 'service' : 'prep', mode); }
 
   function stopMusic() {
-    mpToken++; mpBufToken++;
+    mpToken++; mpBufToken++; mpPendingScene = null;
     mpStopCurrent(0.12); mpScene = null; mpKey = null; mpUrl = null; mpKind = null;
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     if (songTimer) { clearInterval(songTimer); songTimer = null; }
@@ -3009,7 +3020,7 @@ window.SFX = (function () {
   function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
   function unlock() { if (!ensure()) return; try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} }
 
-  return { play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: mpEl && mpEl._gain ? +mpEl._gain.gain.value.toFixed(2) : null }; },  isMusic: function () { return musicOn; }, mpEl: function () { return mpEl; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
+  return { dbg: function () { return mpDbg.slice(); }, play: play, setSfx: setSfx, setMusic: setMusic, startMusic: startMusic, playScene: playScene, stopMusic: stopMusic, unlock: unlock, pause: pauseAll, resume: resumeAll, mpInfo: function () { return { scene: mpScene, cur: mpKey, url: mpUrl, kind: mpKind, cached: Object.keys(mpSeen).map(function (k) { return k + ':' + mpSeen[k]; }).concat(Object.keys(mpBufCache).map(function (k) { return 'buf:' + k + ':' + (mpBufCache[k].buf ? 'ok' : mpBufCache[k].err ? 'err' : 'pending'); })), paused: mpEl ? mpEl.paused : (mpBuf ? false : null), ready: mpEl ? mpEl.readyState : -1, time: mpEl ? +mpEl.currentTime.toFixed(1) : (mpBuf ? +(ctx.currentTime - mpBuf.t0).toFixed(1) : -1), vol: mpEl && mpEl._gain ? +mpEl._gain.gain.value.toFixed(2) : null }; },  isMusic: function () { return musicOn; }, mpEl: function () { return mpEl; }, songInfo: function () { return { has: !!window.SONG, built: !!songEvents, ev: songEvents ? songEvents.length : 0, idx: songIdx, dur: songDur, running: !!songTimer, ctx: ctx ? ctx.state : 'none', hidden: hiddenPaused, mode: musicMode }; } };
 })();
 
 </script>
