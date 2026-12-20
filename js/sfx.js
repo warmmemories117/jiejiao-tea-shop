@@ -253,7 +253,8 @@ window.SFX = (function () {
     return MP_FILES[scene] || [];
   }
   function mpRealUrl(u) { return (window.EMBED_MUSIC && window.EMBED_MUSIC[u]) || u; }
-  function mpPlay() { if (!audio) return; try { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function isHidden() { try { return hiddenPaused || (typeof document !== 'undefined' && document.hidden); } catch (e) { return hiddenPaused; } }
+  function mpPlay() { if (!audio) return; if (isHidden()) return; try { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   function mpSynthActive() { return !!(songTimer || musicTimer); }
 
   function stopSynth() {
@@ -326,6 +327,7 @@ window.SFX = (function () {
   function playScene(scene, synthMode) {
     sceneNow = scene; synthModeNow = synthMode || 'prep';
     if (!musicOn) { stopMusic(); return; }
+    if (isHidden()) return;   // 在后台/已退出：只记下场景，回来时 resumeAll → syncAudio 会再播
     if (!ensure()) return;   // 静音测试模式：不建音频环境
     try { if (ctx.state !== 'running' && ctx.state !== 'closed' && !hiddenPaused) ctx.resume(); } catch (e) {}
     var list = mpFiles(scene);
@@ -364,6 +366,7 @@ window.SFX = (function () {
   }
   function resumeAll() {
     if (!hiddenPaused) return;
+    if (typeof document !== 'undefined' && document.hidden) return;   // 还在后台就别恢复
     hiddenPaused = false;
     if (ctx) { try { ctx.resume(); } catch (e) {} }
     if (window.UI && window.UI.syncAudio) window.UI.syncAudio();
@@ -386,6 +389,7 @@ window.SFX = (function () {
   function setSfx(on) { sfxOn = window.__MUTE ? false : !!on; }
   function setMusic(on) { musicOn = window.__MUTE ? false : !!on; if (!musicOn) stopMusic(); }
   function unlock() {
+    if (isHidden()) return;                 // 已切后台/已退出：任何手势都不许把音乐拉起来
     if (!ensure()) return;
     try { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {}
     // 手势后再试一次：<audio> 之前被自动播放策略拦住的话，这一下就能开始

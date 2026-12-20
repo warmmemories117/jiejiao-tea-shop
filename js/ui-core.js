@@ -30,6 +30,7 @@ window.UI = {
     var st = (window.S && window.S.settings) || {};
     SFX.setSfx(st.sound !== false);
     SFX.setMusic(st.music !== false);
+    if (typeof document !== 'undefined' && document.hidden) return;   // 页面在后台：不同步播放
     if (UI.screen === 'title' || (window.S && (UI.screen === 'service' || UI.screen === 'prep' || UI.screen === 'close'))) {
       var scene = UI.musicScene();
       if (SFX.playScene) SFX.playScene(scene, UI.screen === 'service' ? 'service' : 'prep');

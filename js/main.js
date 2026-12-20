@@ -119,12 +119,12 @@
       if (audioRunning() || ++hintPolls > 24) clearInterval(hintTimer);
     }, 500);
     // 第一下任意交互（点 / 按 / 触摸 / 滚轮 / 滑动 / 点击）时解锁
-    var kick = function () { if (!audioRunning()) tryAudio(); };
+    var kick = function () { if (document.hidden) return; if (!audioRunning()) tryAudio(); };
     ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown', 'wheel'].forEach(function (ev) {
       document.addEventListener(ev, kick, { capture: true, passive: true });
     });
     window.addEventListener('scroll', kick, { passive: true });
-    window.addEventListener('focus', kick);
+    window.addEventListener('focus', function () { if (!document.hidden) kick(); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tryAudio(); });
     window.addEventListener('pageshow', function () { tryAudio(); });
   }
