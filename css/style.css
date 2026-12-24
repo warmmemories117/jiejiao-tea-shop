@@ -955,3 +955,60 @@ body { -webkit-font-smoothing: auto; }
 /* v3.2 小修：清空按钮不折行；小游戏预览球颜色更明显 */
 .btn.clear-btn { flex: none; white-space: nowrap; }
 .mg-score span { font-size: 12px; }
+
+/* ================= v3.4：翻牌转场（开门营业 / 今日打烊） ================= */
+.flip { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: rgba(46, 38, 24, .58); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 1; transition: opacity .3s ease; }
+.flip.hidden { display: none; }
+.flip.out { opacity: 0; }
+.flip-stage { position: relative; display: flex; flex-direction: column; align-items: center; perspective: 1000px; transform-origin: 50% 0; animation: flipSwing 1.15s ease-in-out both; }
+@keyframes flipSwing { 0% { transform: rotate(-1.6deg); } 35% { transform: rotate(1.2deg); } 70% { transform: rotate(-.6deg); } 100% { transform: rotate(0deg); } }
+.flip-rope { width: 6px; height: 46px; margin-bottom: -3px; border-radius: 3px; background: linear-gradient(#9A7A50, #6B4E2E); box-shadow: 0 0 0 1.5px rgba(40, 28, 12, .35); }
+.flip-card { position: relative; width: 236px; height: 128px; transform-style: preserve-3d; transition: transform .88s cubic-bezier(.32, .86, .3, 1.02); }
+.flip-card.flipped { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 10px 26px rgba(20, 14, 4, .38), inset 0 0 0 3px rgba(255, 250, 235, .22); }
+.flip-front { background: repeating-linear-gradient(92deg, #C7AC83 0 10px, #C2A67C 10px 20px); }
+.flip-back { transform: rotateY(180deg); background: repeating-linear-gradient(92deg, #C9563C 0 10px, #C25035 10px 20px); }
+.flip-frame { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 26px; border: 2px solid rgba(255, 248, 230, .55); border-radius: 10px; }
+.flip-front .flip-frame { border-color: rgba(84, 62, 34, .5); }
+.flip-word { font-family: "Songti SC", "STSong", serif; font-size: 34px; font-weight: 800; letter-spacing: 8px; line-height: 1.1; color: #5A4428; text-indent: 8px; }
+.flip-back .flip-word { color: #FFF6E2; text-shadow: 0 1px 0 rgba(120, 40, 20, .5); }
+.flip-sub { font-style: normal; font-size: 11px; letter-spacing: 5px; color: rgba(84, 62, 34, .72); text-indent: 5px; }
+.flip-back .flip-sub { color: rgba(255, 246, 226, .82); }
+.flip-cap { color: #FFF4DC; font-size: 13.5px; letter-spacing: 7px; text-indent: 7px; font-family: "Songti SC", "STSong", serif; }
+@media (min-width: 760px) {
+  .flip-card { width: 300px; height: 158px; }
+  .flip-word { font-size: 44px; }
+  .flip-sub { font-size: 13px; }
+  .flip-cap { font-size: 16px; }
+}
+
+/* ================= v3.4：小游戏单独一组 ================= */
+.tools { grid-template-columns: repeat(4, 1fr); }
+.mini-group { margin-top: 16px; }
+.mini-group .sec-head { padding: 0 14px; }
+.mini-card-wrap { margin: 8px 14px 0; padding: 0; overflow: hidden; }
+.mini-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: linear-gradient(100deg, #FBF3DF, #F4EAD2); border: 0; text-align: left; color: inherit; cursor: pointer; }
+.mini-card:active { transform: scale(.985); }
+.mini-ic { flex: none; width: 46px; height: 46px; border-radius: 14px; background: #FFFDF5; box-shadow: inset 0 0 0 1.5px rgba(160, 140, 100, .3); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.mini-ic .em-ic { width: 1.35em; height: 1.35em; }
+.mini-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mini-txt b { font-size: 15.5px; letter-spacing: 1px; }
+.mini-txt em { font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.mini-go { flex: none; font-size: 13px; font-weight: 800; color: var(--matcha-d); padding: 6px 10px; border-radius: 99px; background: #FFFDF5; border: 1.5px solid #CFDBB9; white-space: nowrap; }
+@media (min-width: 760px) {
+  .mini-group { max-width: 880px; margin-left: auto; margin-right: auto; }
+  .mini-card-wrap { margin: 8px 16px 0; }
+  .mini-ic { width: 56px; height: 56px; font-size: 30px; }
+  .mini-txt b { font-size: 18px; }
+  .mini-txt em { font-size: 13px; }
+  .mini-go { font-size: 15px; padding: 8px 14px; }
+}
+@media (max-width: 360px) {
+  .tools { grid-template-columns: repeat(4, 1fr); }
+  .mini-card { padding: 10px 11px; gap: 9px; }
+  .mini-ic { width: 40px; height: 40px; font-size: 22px; }
+  .mini-txt b { font-size: 14px; }
+  .mini-txt em { font-size: 10.5px; }
+  .mini-go { font-size: 12px; padding: 5px 8px; }
+}
+.mini-bal { font-size: 12px; color: var(--muted) !important; margin-top: 2px !important; }

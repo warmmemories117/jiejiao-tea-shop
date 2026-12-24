@@ -39,7 +39,8 @@
   G.recPrice = function (r) {
     if (typeof r === 'string') r = D.RECIPE_MAP[r];
     var c = D.BASE_MAP[r.base].cost + D.TOP_MAP[r.top].cost;
-    return Math.ceil(c * 3.2 * 2) / 2;
+    var bonus = (D.TIER_PREMIUM && D.TIER_PREMIUM[r.tier]) || 0;   // 越「招牌」的配方溢价越高
+    return Math.ceil((c * 3.2 + bonus) * 2) / 2;
   };
   G.parts = function (r) {
     if (typeof r === 'string') r = D.RECIPE_MAP[r];

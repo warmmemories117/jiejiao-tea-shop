@@ -1,6 +1,9 @@
 /* 《街角茶饮铺》数据层 —— 茶底 / 配料 / 糖度 / 配方 / 客群 / 地段 / 天气节日 */
 window.D = {};
 
+/* ---------------- 配方分层溢价（推荐价在 成本×3.2 基础上再加的「招牌溢价」） ---------------- */
+D.TIER_PREMIUM = { 0: 0, 1: 2.5, 2: 7.5, 3: 11, s: 7, l: 6, c: 5 };
+
 /* ---------------- 糖度 ---------------- */
 D.SUGARS = [
   { id: 's0',   name: '无糖',   v: 0 },
@@ -32,22 +35,22 @@ D.TOPS = [
   { id: 't_pearl',    name: '珍珠',     short: '珠', cost: 0.8, color: '#3A2A20', ink: '#F1E3D3', kind: 'dot' },
   { id: 't_coconut',  name: '椰果',     short: '椰', cost: 0.8, color: '#F5EDD8', ink: '#8A7A5C', kind: 'cube' },
   { id: 't_sago',     name: '西米',     short: '西', cost: 0.8, color: '#EDE3D0', ink: '#9A8A70', kind: 'dot' },
-  { id: 't_grass',    name: '仙草',     short: '仙', cost: 0.9, color: '#33302F', ink: '#D9D2C8', kind: 'cube', perish: true },
-  { id: 't_redbean',  name: '红豆',     short: '豆', cost: 0.9, color: '#8E3B33', ink: '#F3D9C8', kind: 'dot' },
-  { id: 't_oat',      name: '燕麦',     short: '燕', cost: 1.0, color: '#E0CBA2', ink: '#8A6E42', kind: 'dot' },
-  { id: 't_konjac',   name: '寒天晶球', short: '晶', cost: 1.0, color: '#F7F3E8', ink: '#B8AE94', kind: 'dot' },
-  { id: 't_aloe',     name: '芦荟',     short: '芦', cost: 1.1, color: '#BFE0B8', ink: '#6C9463', kind: 'cube', perish: true },
-  { id: 't_taro',     name: '芋圆',     short: '芋', cost: 1.2, color: '#C9A3D9', ink: '#7C5B8A', kind: 'dot', perish: true },
-  { id: 't_pudding',  name: '布丁',     short: '布', cost: 1.2, color: '#F6CF6A', ink: '#9A7A20', kind: 'cube', perish: true },
-  { id: 't_jelly',    name: '桂花冻',   short: '冻', cost: 1.2, color: '#E9BE56', ink: '#94711F', kind: 'cube', perish: true },
-  { id: 't_mochi',    name: '米麻薯',   short: '薯', cost: 1.4, color: '#F6EFE4', ink: '#B3A188', kind: 'cube', perish: true },
-  { id: 't_milkfoam', name: '奶盖',     short: '盖', cost: 1.5, color: '#FFF4DE', ink: '#C2B08A', kind: 'foam', perish: true },
-  { id: 't_freshmilk',name: '鲜奶',     short: '奶', cost: 1.6, color: '#FCF7EC', ink: '#BFB197', kind: 'foam', perish: true },
-  { id: 't_cheese',   name: '芝士奶盖', short: '芝', cost: 2.0, color: '#F5DD93', ink: '#A8852B', kind: 'foam', perish: true },
-  { id: 't_sakura',   name: '樱花冻',   short: '樱', cost: 1.5, color: '#F5C6D0', ink: '#B0707E', kind: 'cube', season: 'spring', perish: true },
-  { id: 't_berry',    name: '杨梅',     short: '梅', cost: 1.5, color: '#B5304A', ink: '#F5D3D9', kind: 'dot', season: 'summer', perish: true },
-  { id: 't_chestnut', name: '栗子泥',   short: '栗', cost: 1.4, color: '#A9743F', ink: '#F1DFC4', kind: 'foam', season: 'autumn', perish: true },
-  { id: 't_pear',     name: '烤梨',     short: '梨', cost: 1.5, color: '#EBD9A8', ink: '#9C8348', kind: 'cube', season: 'winter', perish: true }
+  { id: 't_grass',    name: '仙草',     short: '仙', cost: 1.0, color: '#33302F', ink: '#D9D2C8', kind: 'cube', perish: true },
+  { id: 't_redbean',  name: '红豆',     short: '豆', cost: 1.0, color: '#8E3B33', ink: '#F3D9C8', kind: 'dot' },
+  { id: 't_oat',      name: '燕麦',     short: '燕', cost: 1.1, color: '#E0CBA2', ink: '#8A6E42', kind: 'dot' },
+  { id: 't_konjac',   name: '寒天晶球', short: '晶', cost: 1.2, color: '#F7F3E8', ink: '#B8AE94', kind: 'dot' },
+  { id: 't_aloe',     name: '芦荟',     short: '芦', cost: 1.3, color: '#BFE0B8', ink: '#6C9463', kind: 'cube', perish: true },
+  { id: 't_taro',     name: '芋圆',     short: '芋', cost: 1.4, color: '#C9A3D9', ink: '#7C5B8A', kind: 'dot', perish: true },
+  { id: 't_pudding',  name: '布丁',     short: '布', cost: 1.4, color: '#F6CF6A', ink: '#9A7A20', kind: 'cube', perish: true },
+  { id: 't_jelly',    name: '桂花冻',   short: '冻', cost: 1.4, color: '#E9BE56', ink: '#94711F', kind: 'cube', perish: true },
+  { id: 't_mochi',    name: '米麻薯',   short: '薯', cost: 1.6, color: '#F6EFE4', ink: '#B3A188', kind: 'cube', perish: true },
+  { id: 't_milkfoam', name: '奶盖',     short: '盖', cost: 1.8, color: '#FFF4DE', ink: '#C2B08A', kind: 'foam', perish: true },
+  { id: 't_freshmilk',name: '鲜奶',     short: '奶', cost: 2.0, color: '#FCF7EC', ink: '#BFB197', kind: 'foam', perish: true },
+  { id: 't_cheese',   name: '芝士奶盖', short: '芝', cost: 2.5, color: '#F5DD93', ink: '#A8852B', kind: 'foam', perish: true },
+  { id: 't_sakura',   name: '樱花冻',   short: '樱', cost: 1.9, color: '#F5C6D0', ink: '#B0707E', kind: 'cube', season: 'spring', perish: true },
+  { id: 't_berry',    name: '杨梅',     short: '梅', cost: 1.9, color: '#B5304A', ink: '#F5D3D9', kind: 'dot', season: 'summer', perish: true },
+  { id: 't_chestnut', name: '栗子泥',   short: '栗', cost: 1.9, color: '#A9743F', ink: '#F1DFC4', kind: 'foam', season: 'autumn', perish: true },
+  { id: 't_pear',     name: '烤梨',     short: '梨', cost: 1.9, color: '#EBD9A8', ink: '#9C8348', kind: 'cube', season: 'winter', perish: true }
 ];
 
 /* ---------------- 配方 ----------------

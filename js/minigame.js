@@ -232,10 +232,14 @@ window.MINIGAME = (function () {
     s.money = G.r1((s.money || 0) + reward);
     s.mini.got = G.r1((s.mini.got || 0) + reward);
     try { G.save(); } catch (e) {}
+    // 钱入账后立刻刷新顶部金额（弹窗挡着也要能看见）
+    if (window.UI && UI.refreshHud) { try { UI.refreshHud(); } catch (e) {} }
+    if (window.UI && UI.toast && reward > 0) { try { UI.toast('零花钱 +¥' + reward + '，余额 ¥' + G.fmt(s.money), 'good'); } catch (e) {} }
     var el = document.getElementById('mgOver');
     if (el) {
       el.innerHTML = '<div class="mg-over-box"><h3>满杯啦！</h3><p>得分 <b>' + st.score + '</b> · 最高 ' + s.mini.best + '</p>' +
         '<p class="mg-reward">获得 ¥' + reward + ' 零花钱' + (cap === 0 ? '（今日奖励已达上限）' : '（今日还可拿 ¥' + G.fmt(Math.max(0, 60 - s.mini.got)) + '）') + '</p>' +
+        '<p class="mg-bal">已入账 · 现有 ¥' + G.fmt(s.money) + '</p>' +
         '<div class="mg-over-btns"><button class="btn" onclick="UI.closeModal()">回店里</button><button class="btn primary" onclick="MINIGAME.restart()">再来一局</button></div></div>';
       el.classList.remove('hidden');
     }

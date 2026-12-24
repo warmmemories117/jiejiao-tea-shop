@@ -55,7 +55,21 @@ window.UI = {
     UI.modal = html;
     var m = $('#modal'); m.innerHTML = '<div class="modal-box">' + html + '</div>'; m.classList.remove('hidden');
   };
-  UI.closeModal = function () { UI.modal = null; var m = $('#modal'); m.classList.add('hidden'); m.innerHTML = ''; };
+  UI.closeModal = function () { UI.modal = null; var m = $('#modal'); m.classList.add('hidden'); m.innerHTML = ''; if (UI.refreshHud) UI.refreshHud(); };
+  UI.refreshHud = function () {
+    try {
+      if (!window.S) return;
+      var els = document.querySelectorAll('.hud-money');
+      for (var i = 0; i < els.length; i++) els[i].textContent = '¥' + G.fmt(window.S.money);
+      // 小游戏组的「今日零花钱 / 最高分」也一起更新
+      var slot = document.querySelector('.mini-group .slots');
+      if (slot) {
+        var ss = window.S, mm = ss.mini || {};
+        var got = (mm.day === ss.day) ? (mm.got || 0) : 0;
+        slot.textContent = '今日零花钱 ¥' + G.fmt(got) + ' / ¥60' + (mm.best ? ' · 最高 ' + mm.best + ' 分' : '');
+      }
+    } catch (e) {}
+  };
   UI.confirmModal = function (title, text, okLabel, fn) {
     window.__confirmCb = fn;
     UI.openModal('<h3>' + esc(title) + '</h3><p class="modal-text">' + text + '</p><div class="modal-btns"><button class="btn" onclick="UI.closeModal()">再想想</button><button class="btn primary" onclick="UI.closeModal();(window.__confirmCb||function(){})()">' + esc(okLabel) + '</button></div>');
@@ -106,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.3</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.4</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -301,10 +315,20 @@ window.UI = {
     ];
     var out = '<div class="tools">';
     items.forEach(function (it) { out += '<button class="tool" onclick="UI.openOverlay(\'' + it[0] + '\')"><span>' + it[1] + '</span>' + it[2] + '</button>'; });
-    out += '<button class="tool" onclick="MINIGAME.open()"><span>🧋</span>小料合成</button>';
     out += '<button class="tool" onclick="UI.startTutorial(\'full\')"><span>🎓</span>引导</button>';
     out += '<button class="tool" onclick="UI.openOverlay(\'settings\')"><span>⚙️</span>设置</button>';
-    return out + '</div>';
+    out += '</div>';
+    // —— 小游戏：单独一组，不和工具栏混在一起 ——
+    var ss = window.S || {}, mm = ss.mini || {};
+    var got = (mm.day === ss.day) ? (mm.got || 0) : 0;
+    out += '<div class="mini-group">' +
+      '<div class="sec-head"><h3>小游戏</h3><span class="slots">今日零花钱 ¥' + G.fmt(got) + ' / ¥60' + (mm.best ? ' · 最高 ' + mm.best + ' 分' : '') + '</span></div>' +
+      '<div class="card mini-card-wrap"><button class="mini-card" onclick="MINIGAME.open()">' +
+        '<span class="mini-ic">🧋</span>' +
+        '<span class="mini-txt"><b>小料合成</b><em>同级小料相碰合成 · 一路合到「大满贯」 · 10 分 = ¥1</em></span>' +
+        '<span class="mini-go">开玩 →</span>' +
+      '</button></div></div>';
+    return out;
   }
 
   function renderPrep() {
@@ -359,7 +383,40 @@ window.UI = {
     UI.render();
   };
   UI.dismissTut = function () { S().flags.tut = true; G.save(); UI.render(); };
+  // ---------- 翻牌转场：开门「营业中」 / 打烊翻回「休息中」 ----------
+  UI.flipSign = function (mode, cb) {
+    var done = function () { try { cb && cb(); } catch (e) {} };
+    var el = document.getElementById('flip');
+    var card = document.getElementById('flipCard');
+    var cap = document.getElementById('flipCap');
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (!el || !card || UI._flipBusy || reduce || window.__noFlip) { done(); return; }
+    UI._flipBusy = true;
+    // 起始朝向：开门从「休息中」翻到「营业中」；打烊从「营业中」翻回「休息中」
+    card.classList.toggle('flipped', mode === 'close');
+    card.style.transition = 'none';
+    void card.offsetWidth;                 // 强制回流，保证从当前那一面开始翻
+    card.style.transition = '';
+    el.classList.remove('hidden', 'out');
+    if (cap) cap.textContent = mode === 'open' ? '开 门 营 业' : '今 日 打 烊';
+    if (window.SFX) { try { SFX.play(mode === 'open' ? 'open' : 'close'); } catch (e) {} }
+    setTimeout(function () {
+      card.classList.toggle('flipped', mode === 'open');
+      if (window.SFX) { try { SFX.play(mode === 'open' ? 'dayStart' : 'kaching'); } catch (e) {} }
+    }, 240);
+    setTimeout(function () {
+      el.classList.add('out');
+      setTimeout(function () {
+        el.classList.add('hidden'); el.classList.remove('out');
+        UI._flipBusy = false;
+        done();
+      }, 300);
+    }, 240 + 880);
+  };
+
   UI.openShop = function () {
+    if (UI._flipBusy) return;
     UI.overlay = null;
     var store = G.curStore();
     if (!store.menu.length) { UI.toast('菜单是空的，先去茶谱上架一款茶吧', 'bad'); return; }
@@ -367,8 +424,10 @@ window.UI = {
     if (!ok) { UI.toast('没有一款茶备齐了料——先备料再开门吧', 'bad'); return; }
     var r = GAME.openShop();
     if (r.err) { UI.toast(r.err, 'bad'); return; }
-    UI.screen = 'service';
-    UI.render();
+    UI.flipSign('open', function () {
+      UI.screen = 'service';
+      UI.render();
+    });
   };
 })();
 
@@ -485,7 +544,12 @@ window.UI = {
   }
   function renderPrepFallback() { UI.screen = 'prep'; UI.render(); }
 
-  UI.showClose = function () { UI.screen = 'close'; UI.overlay = null; UI.render(); };
+  UI.showClose = function () {
+    UI.flipSign('close', function () {
+      UI.screen = 'close'; UI.overlay = null;
+      UI.render();
+    });
+  };
 
   UI.goNextDay = function () {
     UI.sfx('click');
