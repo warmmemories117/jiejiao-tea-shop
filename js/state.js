@@ -206,8 +206,17 @@
   G.storeName = function (store) { return store.name || D.LOC_MAP[store.locId].short + '店'; };
   G.managerMult = function (st) {
     if (!st) return 1;
-    var c = D.STAFF_MAP[st.id]; if (!c) return 1;
-    return 1 + 0.10 + c.skill * 0.05 + ((st.lv || 1) - 1) * 0.03; // ~1.15/1.20/1.25 + 培训
+    // 参数可以是员工 id，也可以是 { id, lv } 或员工状态对象（用工牌反查）
+    var id = (typeof st === 'string') ? st : st.id;
+    var lv = (typeof st === 'object' && st.lv) ? st.lv : 1;
+    if (!id) {
+      try {
+        var ss = window.S && window.S.staff;
+        Object.keys(ss || {}).forEach(function (k) { if (ss[k] === st) { id = k; lv = ss[k].lv || 1; } });
+      } catch (e) {}
+    }
+    var c = D.STAFF_MAP[id]; if (!c) return 1;
+    return 1 + 0.10 + c.skill * 0.05 + ((lv || 1) - 1) * 0.03 + (c.leadBonus || 0); // 基础 + 培训 + 店长型额外
   };
 
   // 菜单整体契合度（0.3 ~ 1.5）
@@ -316,11 +325,8 @@
       D.ARCH_IDS.forEach(function (a) { var sum = 0; menu.forEach(function (id) { sum += G.appeal(id, a); }); t += mix[a] * (sum / menu.length); });
       fit = t;
     }
-    var leadSt = S.staff[store.lead];
-    if (!leadSt || !leadSt.lead || leadSt.store !== S.stores.indexOf(store)) {
-      leadSt = null;
-      Object.keys(S.staff).forEach(function (id) { var x = S.staff[id]; if (x.lead && x.store === S.stores.indexOf(store)) leadSt = { id: id, lv: x.lv }; });
-    }
+    var leadSt = null;
+    Object.keys(S.staff).forEach(function (id) { var x = S.staff[id]; if (x.lead && x.store === S.stores.indexOf(store)) leadSt = { id: id, lv: x.lv }; });
     var leadMult = leadSt ? G.managerMult(leadSt) : 0.45;
     var demandRaw = loc.baseFlow * w.flow * s.flow * (f ? f.flow : 1) * G.repFactor() * (1 + de.flow) * G.lvFlow(store) * G.clamp(0.5 + fit * 0.55, 0.5, 1.25) * leadMult;
     if (S.compDays > 0) demandRaw *= 0.85;

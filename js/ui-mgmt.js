@@ -150,8 +150,9 @@
         '<div class="sr-ava">' + IC.avatarSVG(UI.staffLook(id), 40) + '</div>' +
         '<div class="sr-main">' +
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span> Lv' + x.lv + (x.lead ? ' <span class="tag lead">店长</span>' : '') + '</div>' +
-          '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(x) - 1) * 100) + '%' : '') + '</div>' +
+          '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(id) - 1) * 100) + '%' : '') + '</div>' +
           (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
+          (c.leadBonus ? '<div class="sr-spec">✧ 店长型 · 当店长时管理加成额外 +' + Math.round(c.leadBonus * 100) + '%</div>' : '') +
           '<div class="sr-ops">' +
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
@@ -172,6 +173,7 @@
           '<div class="sr-meta">每 ' + c.speed.toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(c.acc * 100) + '% · 日薪 ¥' + c.wage + (c.reqRep ? ' · 需口碑 ' + c.reqRep.toFixed(1) + '★' : '') + '</div>' +
           '<div class="sr-desc">' + c.desc + '</div>' +
           (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
+          (c.leadBonus ? '<div class="sr-spec">✧ 店长型 · 当店长时管理加成额外 +' + Math.round(c.leadBonus * 100) + '%</div>' : '') +
         '</div>' +
         (canRep && canMoney
           ? '<button class="btn tiny primary" onclick="UI.hire(\'' + c.id + '\')">雇用 ¥' + c.hire + '</button>'
@@ -266,7 +268,7 @@
           lopts += '<option value="' + id + '"' + (id === lead ? ' selected' : '') + '>' + D.STAFF_MAP[id].name + (D.STAFF_MAP[id].spec ? ' · ' + D.STAFF_MAP[id].spec.name : '') + '</option>';
         });
         out += '<div class="bc-line bc-lead">店长：<select class="mini-select" onchange="UI.setBranchLead(' + idx + ', this.value)">' + lopts + '</select>' +
-          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
+          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(lead) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
       }
       out += '<div class="bc-ops">' +
         (upCost != null ? '<button class="btn tiny" onclick="UI.upgrade(' + idx + ')">扩建 Lv' + (st.lv + 1) + ' ¥' + upCost + '</button>' : '<span class="tag">已满级</span>') +
@@ -312,7 +314,7 @@
       html += '<div class="pick-leads">';
       cands.forEach(function (id) {
         var c = D.STAFF_MAP[id];
-        html += '<label class="lead-opt"><input type="radio" name="leadPick" value="' + id + '"' + (id === cands[0] ? ' checked' : '') + '> ' + IC.avatarSVG(UI.staffLook(id), 26) + ' ' + c.name + '（Lv' + s.staff[id].lv + '，店长加成 +' + Math.round((G.managerMult(s.staff[id]) - 1) * 100) + '%）</label>';
+        html += '<label class="lead-opt"><input type="radio" name="leadPick" value="' + id + '"' + (id === cands[0] ? ' checked' : '') + '> ' + IC.avatarSVG(UI.staffLook(id), 26) + ' ' + c.name + '（Lv' + s.staff[id].lv + '，店长加成 +' + Math.round((G.managerMult(id) - 1) * 100) + '%）</label>';
       });
       html += '</div>';
     }

@@ -814,3 +814,9 @@ D.STORY_TOWN = [
       spec: { key: 'nightowl', mult: 1.4, name: '夜猫子磁场', desc: '当班时夜猫子客流 ×1.4' } }
   ]);
 })();
+
+/* v4.0.1：店长型员工当店长时，额外加成 */
+(function () {
+  var B = { st_afu: 0.15, st_rong: 0.20, st_mo: 0.10 };
+  D.STAFF.forEach(function (c) { if (B[c.id]) c.leadBonus = B[c.id]; });
+})();

@@ -1906,6 +1906,12 @@ D.STORY_TOWN = [
   ]);
 })();
 
+/* v4.0.1：店长型员工当店长时，额外加成 */
+(function () {
+  var B = { st_afu: 0.15, st_rong: 0.20, st_mo: 0.10 };
+  D.STAFF.forEach(function (c) { if (B[c.id]) c.leadBonus = B[c.id]; });
+})();
+
 </script>
 <script>
 /* 《街角茶饮铺》SVG 图标 —— 杯子、配料、头像、店面 */
@@ -2776,8 +2782,17 @@ Object.assign(window.EMOJI_ART, {
   G.storeName = function (store) { return store.name || D.LOC_MAP[store.locId].short + '店'; };
   G.managerMult = function (st) {
     if (!st) return 1;
-    var c = D.STAFF_MAP[st.id]; if (!c) return 1;
-    return 1 + 0.10 + c.skill * 0.05 + ((st.lv || 1) - 1) * 0.03; // ~1.15/1.20/1.25 + 培训
+    // 参数可以是员工 id，也可以是 { id, lv } 或员工状态对象（用工牌反查）
+    var id = (typeof st === 'string') ? st : st.id;
+    var lv = (typeof st === 'object' && st.lv) ? st.lv : 1;
+    if (!id) {
+      try {
+        var ss = window.S && window.S.staff;
+        Object.keys(ss || {}).forEach(function (k) { if (ss[k] === st) { id = k; lv = ss[k].lv || 1; } });
+      } catch (e) {}
+    }
+    var c = D.STAFF_MAP[id]; if (!c) return 1;
+    return 1 + 0.10 + c.skill * 0.05 + ((lv || 1) - 1) * 0.03 + (c.leadBonus || 0); // 基础 + 培训 + 店长型额外
   };
 
   // 菜单整体契合度（0.3 ~ 1.5）
@@ -2886,11 +2901,8 @@ Object.assign(window.EMOJI_ART, {
       D.ARCH_IDS.forEach(function (a) { var sum = 0; menu.forEach(function (id) { sum += G.appeal(id, a); }); t += mix[a] * (sum / menu.length); });
       fit = t;
     }
-    var leadSt = S.staff[store.lead];
-    if (!leadSt || !leadSt.lead || leadSt.store !== S.stores.indexOf(store)) {
-      leadSt = null;
-      Object.keys(S.staff).forEach(function (id) { var x = S.staff[id]; if (x.lead && x.store === S.stores.indexOf(store)) leadSt = { id: id, lv: x.lv }; });
-    }
+    var leadSt = null;
+    Object.keys(S.staff).forEach(function (id) { var x = S.staff[id]; if (x.lead && x.store === S.stores.indexOf(store)) leadSt = { id: id, lv: x.lv }; });
     var leadMult = leadSt ? G.managerMult(leadSt) : 0.45;
     var demandRaw = loc.baseFlow * w.flow * s.flow * (f ? f.flow : 1) * G.repFactor() * (1 + de.flow) * G.lvFlow(store) * G.clamp(0.5 + fit * 0.55, 0.5, 1.25) * leadMult;
     if (S.compDays > 0) demandRaw *= 0.85;
@@ -4506,7 +4518,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.0</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.0.1</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -5600,8 +5612,9 @@ window.UI = {
         '<div class="sr-ava">' + IC.avatarSVG(UI.staffLook(id), 40) + '</div>' +
         '<div class="sr-main">' +
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span> Lv' + x.lv + (x.lead ? ' <span class="tag lead">店长</span>' : '') + '</div>' +
-          '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(x) - 1) * 100) + '%' : '') + '</div>' +
+          '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(id) - 1) * 100) + '%' : '') + '</div>' +
           (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
+          (c.leadBonus ? '<div class="sr-spec">✧ 店长型 · 当店长时管理加成额外 +' + Math.round(c.leadBonus * 100) + '%</div>' : '') +
           '<div class="sr-ops">' +
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
@@ -5622,6 +5635,7 @@ window.UI = {
           '<div class="sr-meta">每 ' + c.speed.toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(c.acc * 100) + '% · 日薪 ¥' + c.wage + (c.reqRep ? ' · 需口碑 ' + c.reqRep.toFixed(1) + '★' : '') + '</div>' +
           '<div class="sr-desc">' + c.desc + '</div>' +
           (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
+          (c.leadBonus ? '<div class="sr-spec">✧ 店长型 · 当店长时管理加成额外 +' + Math.round(c.leadBonus * 100) + '%</div>' : '') +
         '</div>' +
         (canRep && canMoney
           ? '<button class="btn tiny primary" onclick="UI.hire(\'' + c.id + '\')">雇用 ¥' + c.hire + '</button>'
@@ -5716,7 +5730,7 @@ window.UI = {
           lopts += '<option value="' + id + '"' + (id === lead ? ' selected' : '') + '>' + D.STAFF_MAP[id].name + (D.STAFF_MAP[id].spec ? ' · ' + D.STAFF_MAP[id].spec.name : '') + '</option>';
         });
         out += '<div class="bc-line bc-lead">店长：<select class="mini-select" onchange="UI.setBranchLead(' + idx + ', this.value)">' + lopts + '</select>' +
-          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
+          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(lead) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
       }
       out += '<div class="bc-ops">' +
         (upCost != null ? '<button class="btn tiny" onclick="UI.upgrade(' + idx + ')">扩建 Lv' + (st.lv + 1) + ' ¥' + upCost + '</button>' : '<span class="tag">已满级</span>') +
@@ -5762,7 +5776,7 @@ window.UI = {
       html += '<div class="pick-leads">';
       cands.forEach(function (id) {
         var c = D.STAFF_MAP[id];
-        html += '<label class="lead-opt"><input type="radio" name="leadPick" value="' + id + '"' + (id === cands[0] ? ' checked' : '') + '> ' + IC.avatarSVG(UI.staffLook(id), 26) + ' ' + c.name + '（Lv' + s.staff[id].lv + '，店长加成 +' + Math.round((G.managerMult(s.staff[id]) - 1) * 100) + '%）</label>';
+        html += '<label class="lead-opt"><input type="radio" name="leadPick" value="' + id + '"' + (id === cands[0] ? ' checked' : '') + '> ' + IC.avatarSVG(UI.staffLook(id), 26) + ' ' + c.name + '（Lv' + s.staff[id].lv + '，店长加成 +' + Math.round((G.managerMult(id) - 1) * 100) + '%）</label>';
       });
       html += '</div>';
     }
