@@ -253,11 +253,16 @@ button { font-family: inherit; cursor: pointer; }
 .float-coin.fast { color: #3F8B4C; }
 @keyframes floatUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-50px); opacity: 0; } }
 
-.staffbar { flex: none; display: flex; gap: 10px; padding: 4px 12px; background: rgba(241, 232, 210, .9); font-size: 11px; align-items: center; overflow-x: auto; border-top: 1px solid var(--line); }
-.sb-item { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 108px; }
-.sb-name { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; font-size: 11px; }
-.sb-bar { flex: 1; height: 5px; border-radius: 3px; background: #E0D5BC; overflow: hidden; }
-.sb-bar i { display: block; height: 100%; background: var(--terra); }
+.staffbar { flex: none; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 12px; background: rgba(241, 232, 210, .9); font-size: 11px; align-items: center; overflow: visible; border-top: 1px solid var(--line); }
+.sb-item { display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; min-width: 0; }
+.sb-ring { position: relative; flex: none; width: 26px; height: 26px; line-height: 0; }
+.sb-ring svg { width: 26px; height: 26px; display: block; transform: rotate(-90deg); }
+.sb-track { fill: #FFFDF5; stroke: #E0D5BC; stroke-width: 3; }
+.sb-fill { fill: none; stroke: var(--terra); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .12s linear, stroke .2s; }
+.sb-item.near .sb-fill { stroke: #6E9A45; }
+.sb-ava { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; overflow: hidden; line-height: 0; }
+.sb-ava svg { width: 16px; height: 16px; transform: none; }
+.sb-name { display: inline-flex; align-items: center; white-space: nowrap; font-size: 11px; }
 
 .builder { flex: none; background: var(--card); border-top: 2px solid var(--line); padding: 5px 10px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(80, 64, 32, .08); }
 .cup-now { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; min-height: 50px; }
@@ -752,7 +757,9 @@ body { -webkit-font-smoothing: auto; }
   .shake-hint { font-size: 13px; }
   .staffbar { font-size: 13px; padding-top: 6px; padding-bottom: 6px; }
   .sb-name { font-size: 13px; }
-  .sb-item { min-width: 140px; }
+  .sb-ring, .sb-ring svg { width: 32px; height: 32px; }
+  .sb-ava { width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; }
+  .sb-ava svg { width: 19px; height: 19px; }
   .pause-btn { width: 44px; height: 44px; font-size: 17px; }
 
   .hud-l b { font-size: 20px; }
@@ -4361,7 +4368,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.8</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.9</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -5042,10 +5049,17 @@ window.UI = {
       else {
         sb.classList.remove('hidden');
         var h = '';
+        var RC = (2 * Math.PI * 11).toFixed(2);      // 圆环周长（r=11）
         sv.staff.forEach(function (st) {
           var c = D.STAFF_MAP[st.id];
           var pr = Math.min(1, st.timer / st.interval);
-          h += '<div class="sb-item"><span class="sb-name">' + IC.avatarSVG(UI.staffLook(st.id), 20) + c.name + '</span><span class="sb-bar"><i style="width:' + Math.round(pr * 100) + '%"></i></span></div>';
+          var off = (RC * (1 - pr)).toFixed(2);
+          h += '<div class="sb-item' + (pr > 0.86 ? ' near' : '') + '">' +
+            '<span class="sb-ring"><svg viewBox="0 0 28 28" aria-hidden="true">' +
+              '<circle class="sb-track" cx="14" cy="14" r="11"/>' +
+              '<circle class="sb-fill" cx="14" cy="14" r="11" stroke-dasharray="' + RC + '" stroke-dashoffset="' + off + '"/>' +
+            '</svg><span class="sb-ava">' + IC.avatarSVG(UI.staffLook(st.id), 15) + '</span></span>' +
+            '<span class="sb-name">' + c.name + '</span></div>';
         });
         sb.innerHTML = h;
       }

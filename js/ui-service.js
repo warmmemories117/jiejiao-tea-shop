@@ -137,10 +137,17 @@
       else {
         sb.classList.remove('hidden');
         var h = '';
+        var RC = (2 * Math.PI * 11).toFixed(2);      // 圆环周长（r=11）
         sv.staff.forEach(function (st) {
           var c = D.STAFF_MAP[st.id];
           var pr = Math.min(1, st.timer / st.interval);
-          h += '<div class="sb-item"><span class="sb-name">' + IC.avatarSVG(UI.staffLook(st.id), 20) + c.name + '</span><span class="sb-bar"><i style="width:' + Math.round(pr * 100) + '%"></i></span></div>';
+          var off = (RC * (1 - pr)).toFixed(2);
+          h += '<div class="sb-item' + (pr > 0.86 ? ' near' : '') + '">' +
+            '<span class="sb-ring"><svg viewBox="0 0 28 28" aria-hidden="true">' +
+              '<circle class="sb-track" cx="14" cy="14" r="11"/>' +
+              '<circle class="sb-fill" cx="14" cy="14" r="11" stroke-dasharray="' + RC + '" stroke-dashoffset="' + off + '"/>' +
+            '</svg><span class="sb-ava">' + IC.avatarSVG(UI.staffLook(st.id), 15) + '</span></span>' +
+            '<span class="sb-name">' + c.name + '</span></div>';
         });
         sb.innerHTML = h;
       }
