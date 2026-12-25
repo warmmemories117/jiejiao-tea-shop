@@ -95,38 +95,110 @@ window.IC = (function () {
   var SKINS = ['#F6D7BA', '#F1CBA6', '#E9BC94', '#F8DFC8'];
   var HAIRS = ['#2E2A26', '#4A3528', '#5B4636', '#3A3A44', '#6B4A3A', '#2F2F38'];
 
+  function shade(hex, amt) {
+    // 颜色加深/变浅一点（amt 负数变深）
+    try {
+      var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      r = Math.max(0, Math.min(255, Math.round(r * (1 + amt))));
+      g = Math.max(0, Math.min(255, Math.round(g * (1 + amt))));
+      b = Math.max(0, Math.min(255, Math.round(b * (1 + amt))));
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    } catch (e) { return hex; }
+  }
+
   function avatarSVG(o, size) {
     o = o || {};
     var bg = o.bg || '#E7EFD9';
-    var hair = o.hair || HAIRS[(o.seed || 0) % HAIRS.length];
-    var skin = o.skin || SKINS[(o.seed || 0) % SKINS.length];
-    var style = o.style == null ? ((o.seed || 0) % 6) : o.style;
+    var seed = o.seed || 0;
+    var hair = o.hair || HAIRS[seed % HAIRS.length];
+    var skin = o.skin || SKINS[seed % SKINS.length];
+    var style = o.style == null ? (seed % 6) : o.style;
     var acc = o.acc || 'none';
+    var cloth = o.cloth || '#8FAE7A';
+    var clothD = shade(cloth, -0.22), skinD = shade(skin, -0.14), hairL = shade(hair, 0.5);
     var s = size || 44;
-    var hairSvg = '';
-    if (style === 0) hairSvg = '<path d="M17,27 Q17,12 32,12 Q47,12 47,27 Q44,19 32,19 Q20,19 17,27 Z" fill="' + hair + '"/>';
-    else if (style === 1) hairSvg = '<path d="M16,30 Q15,11 32,11 Q49,11 48,30 L46,38 Q44,34 44,26 Q32,22 20,26 Q20,34 18,38 Z" fill="' + hair + '"/>';
-    else if (style === 2) hairSvg = '<path d="M15,46 Q13,11 32,11 Q51,11 49,46 L44,46 Q46,34 44,25 Q32,21 20,25 Q18,34 20,46 Z" fill="' + hair + '"/>';
-    else if (style === 3) hairSvg = '<path d="M18,26 Q18,13 32,13 Q46,13 46,26 Q44,20 32,20 Q20,20 18,26 Z" fill="' + hair + '"/><circle cx="32" cy="11" r="6" fill="' + hair + '"/>';
-    else if (style === 4) hairSvg = '<path d="M18,27 Q18,13 32,13 Q46,13 46,27 Q43,20 32,20 Q21,20 18,27 Z" fill="' + hair + '"/><circle cx="19" cy="16" r="4.6" fill="' + hair + '"/><circle cx="45" cy="16" r="4.6" fill="' + hair + '"/>';
-    else hairSvg = '<path d="M18,26 Q18,13 32,13 Q46,13 46,26 Q43,20 32,20 Q28,20 26,21 Q24,30 22,42 Q16,40 16,32 Z" fill="' + hair + '"/>';
-    var accSvg = '';
-    if (acc === 'glasses') accSvg = '<circle cx="26.5" cy="30" r="4.6" fill="rgba(255,255,255,.25)" stroke="#4A4336" stroke-width="1.6"/><circle cx="37.5" cy="30" r="4.6" fill="rgba(255,255,255,.25)" stroke="#4A4336" stroke-width="1.6"/><line x1="31" y1="30" x2="33" y2="30" stroke="#4A4336" stroke-width="1.6"/>';
-    else if (acc === 'clip') accSvg = '<rect x="41" y="20" width="8" height="3.4" rx="1.6" fill="#E8806A" transform="rotate(28 45 22)"/>';
-    else if (acc === 'flower') accSvg = '<circle cx="44" cy="20" r="3" fill="#F3B7C6"/><circle cx="48" cy="18" r="2.4" fill="#F8D98C"/><circle cx="46" cy="23" r="2.4" fill="#FFF1E0"/>';
-    else if (acc === 'cap') accSvg = '<path d="M18,22 Q32,8 46,22 L50,23 L50,26 L18,26 Z" fill="#4E6B3C"/><rect x="16" y="24" width="32" height="3.4" rx="1.6" fill="#3D5630"/>';
-    else if (acc === 'phone') accSvg = '<rect x="12" y="36" width="9" height="15" rx="2.4" fill="#3B3B45"/><rect x="13.4" y="37.6" width="6.2" height="10.6" rx="1.2" fill="#A9D4E8"/>';
-    else if (acc === 'headphone') accSvg = '<path d="M17,29 Q17,12 32,12 Q47,12 47,29" fill="none" stroke="#4A4336" stroke-width="3.2" stroke-linecap="round"/><rect x="14.4" y="25" width="5.6" height="10" rx="2.6" fill="#C97B4A"/><rect x="44" y="25" width="5.6" height="10" rx="2.6" fill="#C97B4A"/>';
-    var eyes = '<circle cx="26.5" cy="30" r="1.9" fill="#3B352B"/><circle cx="37.5" cy="30" r="1.9" fill="#3B352B"/>';
-    if (acc === 'glasses') eyes = '<circle cx="26.5" cy="30" r="1.5" fill="#3B352B"/><circle cx="37.5" cy="30" r="1.5" fill="#3B352B"/>';
+    var id = 'av' + (++uid);
+
+    /* —— 头发（后层 + 前层） —— */
+    var back = '', front = '';
+    if (style === 0) {
+      front = '<path d="M18.4,29.2 Q17.8,14.4 32,13.8 Q46.2,14.4 45.6,29.2 Q43.8,21.2 37.6,20.2 Q32,19.2 26.4,20.2 Q20.2,21.2 18.4,29.2 Z" fill="' + hair + '"/>';
+    } else if (style === 1) {
+      back = '<path d="M16.8,33 Q15,13.2 32,13.2 Q49,13.2 47.2,33 L46.2,42.4 Q44.6,44.4 43,42.4 L42.6,27.6 Q32,23 21.4,27.6 L21,42.4 Q19.4,44.4 17.8,42.4 Z" fill="' + hair + '"/>';
+      front = '<path d="M21.4,27.6 Q26,20.6 32,20.2 Q38,20.6 42.6,27.6 Q36,24.4 32,24.4 Q28,24.4 21.4,27.6 Z" fill="' + shade(hair, -0.1) + '"/>';
+    } else if (style === 2) {
+      back = '<path d="M15.4,36 Q12.6,12.6 32,12.6 Q51.4,12.6 48.6,36 L49.4,52 Q44,55 40.6,50.4 L41,26.6 Q32,22.2 23,26.6 L23.4,50.4 Q20,55 14.6,52 Z" fill="' + hair + '"/>';
+    } else if (style === 3) {
+      back = '<circle cx="32" cy="11.4" r="6.6" fill="' + hair + '"/><path d="M25.4,10.2 Q32,6.4 38.6,10.2" fill="none" stroke="' + hairL + '" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>';
+      front = '<path d="M18.6,27.4 Q18.6,14 32,13.6 Q45.4,14 45.4,27.4 Q42.8,20.4 32,20.2 Q21.2,20.4 18.6,27.4 Z" fill="' + hair + '"/>';
+    } else if (style === 4) {
+      back = '<circle cx="17.6" cy="20" r="5.6" fill="' + hair + '"/><circle cx="46.4" cy="20" r="5.6" fill="' + hair + '"/><path d="M18.6,26.4 Q18.6,13.6 32,13.2 Q45.4,13.6 45.4,26.4 Q42.4,20.2 32,20 Q21.6,20.2 18.6,26.4 Z" fill="' + hair + '"/>';
+    } else {
+      back = '<path d="M46.4,40.4 Q50,32 48.2,20.6 Q46.6,14 38,13.6 L32,13.4 L27.4,14.6 Q22.4,16.4 20.8,20.6 Q19.4,27.2 19.6,33.4 L22,33.4 Q22.8,26.4 25.6,22.4 Q30.6,24.6 36.4,22.6 Q41,26 42.2,33.6 Z" fill="' + hair + '"/>';
+      front = '<path d="M24.4,22.4 Q29.4,16.4 37,17.6 Q41.6,18.6 43.4,22.6 Q38,20 32.4,20.6 Q28.4,21.2 24.4,22.4 Z" fill="' + shade(hair, -0.08) + '"/>';
+    }
+    /* 发丝高光 */
+    var shine = '<path d="M22.6,18.4 Q26.6,15.4 32.4,15.2" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".26"/>';
+
+    /* —— 五官 —— */
+    var eyeR = acc === 'glasses' ? 1.9 : 2.05;
+    var eyes = '<ellipse cx="26.4" cy="30.2" rx="' + (eyeR + 0.2) + '" ry="' + (eyeR + 0.2) + '" fill="#3B352B"/>' +
+      '<ellipse cx="37.6" cy="30.2" rx="' + (eyeR + 0.2) + '" ry="' + (eyeR + 0.2) + '" fill="#3B352B"/>' +
+      '<circle cx="27.1" cy="29.4" r=".78" fill="#FFFFFF"/><circle cx="38.3" cy="29.4" r=".78" fill="#FFFFFF"/>';
+    var brows = '<path d="M23.2,25.4 Q26.2,24 29.4,25.2" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M34.6,25.2 Q37.8,24 40.8,25.4" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>';
+    var blush = '<ellipse cx="22.6" cy="34" rx="3" ry="1.8" fill="#E8927F" opacity=".3"/><ellipse cx="41.4" cy="34" rx="3" ry="1.8" fill="#E8927F" opacity=".3"/>';
+    var nose = '<path d="M31.5,32.6 q.5,.7 1.1,.1" fill="none" stroke="' + skinD + '" stroke-width="1.15" stroke-linecap="round"/>';
+    var mouth = '<path d="M28.6,36.2 Q32,39.4 35.4,36.2" fill="none" stroke="#8A5A4A" stroke-width="1.7" stroke-linecap="round"/>';
+
+    /* —— 配饰 —— */
+    var acc = o.acc || 'none';
+    var accSvg = accArt(acc) + (o.acc2 ? accArt(o.acc2) : '');
+    function accArt(acc) {
+    var a = '';
+    if (acc === 'glasses') {
+      a = '<circle cx="26.4" cy="30.2" r="5" fill="rgba(255,255,255,.28)" stroke="#4A4336" stroke-width="1.5"/>' +
+        '<circle cx="37.6" cy="30.2" r="5" fill="rgba(255,255,255,.28)" stroke="#4A4336" stroke-width="1.5"/>' +
+        '<path d="M31.4,30.2 h1.2 M21.4,29.4 l-3,-.8 M42.6,29.4 l3,-.8" stroke="#4A4336" stroke-width="1.4" stroke-linecap="round" fill="none"/>';
+    } else if (acc === 'clip') {
+      a = '<g transform="rotate(24 43 20)"><rect x="38.4" y="18.2" width="9.4" height="3.6" rx="1.8" fill="#E8806A"/><rect x="40.4" y="19.3" width="5.2" height="1.2" rx=".6" fill="#FFD9C8"/></g>';
+    } else if (acc === 'flower') {
+      a = '<g transform="translate(43.4 19.4)"><circle cx="0" cy="-2.9" r="2.3" fill="#F3B7C6"/><circle cx="2.8" cy="-.9" r="2.3" fill="#F3B7C6"/><circle cx="1.7" cy="2.4" r="2.3" fill="#F3B7C6"/><circle cx="-1.7" cy="2.4" r="2.3" fill="#F3B7C6"/><circle cx="-2.8" cy="-.9" r="2.3" fill="#F3B7C6"/><circle cx="0" cy="0" r="1.7" fill="#F8D98C"/><path d="M2.6,3.4 q2.4,.8 3.2,2.6 q-2.6,.2-3.6-1.8Z" fill="#8FAE7A"/></g>';
+    } else if (acc === 'cap') {
+      a = '<path d="M17.8,21.8 Q32,7.6 46.2,21.8 L50.6,22.8 Q51.6,25.2 47.2,25.4 L17.8,25.4 Z" fill="#4E6B3C"/><rect x="15.8" y="22.6" width="32.4" height="3.6" rx="1.7" fill="#3D5630"/><circle cx="32" cy="11.6" r="1.7" fill="#C9A24A"/>';
+    } else if (acc === 'phone') {
+      a = '<rect x="11.4" y="35.6" width="9.8" height="16" rx="2.6" fill="#3B3B45"/><rect x="12.9" y="37.2" width="6.8" height="11.2" rx="1.3" fill="#A9D4E8"/><circle cx="16.3" cy="50" r=".8" fill="#6D6D7A"/>';
+    } else if (acc === 'headphone') {
+      a = '<path d="M17.2,29.4 Q17.2,11.6 32,11.6 Q46.8,11.6 46.8,29.4" fill="none" stroke="#4A4336" stroke-width="3.2" stroke-linecap="round"/><rect x="13.8" y="24.6" width="6.2" height="11.2" rx="2.9" fill="#C97B4A"/><rect x="44" y="24.6" width="6.2" height="11.2" rx="2.9" fill="#C97B4A"/><rect x="15.2" y="26.2" width="1.8" height="8" rx=".9" fill="#E8B08C"/><rect x="45.4" y="26.2" width="1.8" height="8" rx=".9" fill="#E8B08C"/>';
+    } else if (acc === 'scarf') {
+      a = '<path d="M20.4,44.6 Q26,48.6 32,48.6 Q38,48.6 43.6,44.6 L45.4,51 Q32,55.6 18.6,51 Z" fill="#C96A57"/><path d="M40.6,50.4 L44.8,60.6 L39.4,61.6 L36.4,51.6 Z" fill="#B85B49"/><path d="M22,47.8 Q32,52 42,47.8" fill="none" stroke="#F6D6C6" stroke-width="1.1" opacity=".55"/>';
+    } else if (acc === 'apron') {
+      a = '<path d="M23.6,47.4 L23.6,64 L40.4,64 L40.4,47.4 Q32,51.4 23.6,47.4 Z" fill="#E9D9B8" opacity=".95"/><path d="M25.4,46.6 Q32,50.6 38.6,46.6" fill="none" stroke="#C9B28A" stroke-width="1.5"/><path d="M27.4,51.2 h9.2" stroke="#C9B28A" stroke-width="1.2"/>';
+    }
+    return a;
+    }
+
+    /* —— 身体与衣领 —— */
+    var collar = '<path d="M25.4,46.6 L32,53.4 L38.6,46.6 L36.4,45.4 L32,49.6 L27.6,45.4 Z" fill="#FFF9EC" opacity=".92"/>';
+
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs><clipPath id="' + id + '"><circle cx="32" cy="32" r="31"/></clipPath></defs>' +
       '<circle cx="32" cy="32" r="31" fill="' + bg + '"/>' +
-      '<path d="M12,64 Q14,48 32,48 Q50,48 52,64 Z" fill="' + (o.cloth || '#8FAE7A') + '"/>' +
-      '<circle cx="32" cy="31" r="14.5" fill="' + skin + '"/>' +
-      hairSvg +
-      eyes +
-      '<path d="M28.5,36.5 Q32,39.6 35.5,36.5" fill="none" stroke="#8A5A4A" stroke-width="1.8" stroke-linecap="round"/>' +
-      accSvg +
+      '<circle cx="32" cy="30" r="24" fill="#FFFFFF" opacity=".22"/>' +
+      '<g clip-path="url(#' + id + ')">' +
+        back +
+        '<path d="M8.4,64.4 C9.4,53 19,45.6 32,45.6 C45,45.6 54.6,53 55.6,64.4 Z" fill="' + cloth + '"/>' +
+        '<path d="M8.4,64.4 C9.4,53 19,45.6 32,45.6 L32,50.4 C23,50.6 16.6,56 15.4,64.4 Z" fill="' + clothD + '" opacity=".45"/>' +
+        collar +
+        '<rect x="27.4" y="39.2" width="9.2" height="8.6" rx="4" fill="' + skinD + '"/>' +
+        '<ellipse cx="18.6" cy="30.6" rx="2.5" ry="3.2" fill="' + skin + '"/><ellipse cx="45.4" cy="30.6" rx="2.5" ry="3.2" fill="' + skin + '"/>' +
+        '<ellipse cx="32" cy="29" rx="13.8" ry="14.6" fill="' + skin + '"/>' +
+        '<path d="M21.4,20.6 Q32,16.6 42.6,20.6" fill="none" stroke="' + skinD + '" stroke-width="1.2" opacity=".35"/>' +
+        brows + eyes + blush + nose + mouth +
+        front + shine +
+        accSvg +
+      '</g>' +
+      '<circle cx="32" cy="32" r="30.4" fill="none" stroke="rgba(70,55,25,.16)" stroke-width="1.2"/>' +
       '</svg>';
   }
 

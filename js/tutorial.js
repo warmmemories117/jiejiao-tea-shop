@@ -7,24 +7,24 @@
 
   function stepsFor(id) {
     var intro = [
-      { screen: 'prep', sel: null, title: '周伯来了', text: '丫头，卷帘门一拉，就算开张了。你外婆当年就是我带的——头一天，我陪你走一遍：看预测、备料、开门、出杯、打烊。跟着高亮走就行。', btn: '好，听您的' },
-      { screen: 'prep', sel: '.forecast', text: '先看这里：天气、季节、节日和口碑，决定今天大概来多少客人、都是些什么人。', btn: '下一步' },
-      { screen: 'prep', sel: '.menu-card', text: '今日菜单。每款茶能 ±0.5 调价，「可售」是现有原料还能做几杯。头一天先别乱动，看着就行。', btn: '下一步' },
-      { screen: 'prep', sel: '#ctaRestock', text: '左下角「一键补齐」按预测把料补足；也可以展开用料，逐项 +1 / +5。', btn: '下一步' },
-      { screen: 'prep', sel: '.cta-bar .btn.primary', text: '准备好了，就点这里开门营业。第一天，我在旁边给你看着。', btn: '知道了' },
-      { screen: 'service', sel: '.queue', text: '客人来了。气泡里是点单：茶名、配方；下面的彩条是耐心——走完客人就走了。', btn: '下一步' },
-      { screen: 'service', sel: '#rowBase', text: '① 先选茶底（名称后面的数字是库存）。', btn: '下一步' },
-      { screen: 'service', sel: '#rowTop', text: '② 再选配料。', btn: '下一步' },
-      { screen: 'service', sel: '#rowSugar', text: '③ 最后选糖度。', btn: '下一步' },
-      { screen: 'service', sel: '#serveBtn', text: '三样选齐，按钮就亮了，点「递出」。客人耐心过半时递出，算「快速出杯」，小费更多。', btn: '开始营业', endHold: true },
-      { screen: 'close', sel: '.net-card', text: '打烊了。今日净利 = 营业额 + 小费 − 进货 − 工资 − 房租 + 分店净利。', btn: '下一步' },
-      { screen: 'close', sel: '.stats-card', text: '这里看口碑变化和失误：零失误、零走人的一天，口碑会额外上涨。', btn: '下一步' },
-      { screen: 'close', sel: '.cta-bar .btn.primary', text: '点这里进入新的一天。以后每天都会解锁一点新手艺，我都会在。', btn: '走起' }
+      { screen: 'prep', sel: null, title: '周伯来了', text: '丫头，卷帘门一拉，就算开张了。你外婆当年就是我带的——头一天，我陪你走一遍。跟着高亮走，错不了。', btn: '我知道了' },
+      { screen: 'prep', sel: '.forecast', text: '先看这里：什么天气、什么时节、什么日子，来的人就不一样。今天大概来多少、都是谁，心里先有个数。', btn: '我知道了' },
+      { screen: 'prep', sel: '.menu-card', text: '这是今日菜单。价钱能半块半块地加减；「可售」是眼下的料还做得了几杯。头一天不急动它，看看就行。', btn: '我知道了' },
+      { screen: 'prep', sel: '#ctaRestock', text: '「一键补齐」照着预测把料备足；也可以展开用料，一样一样 +1、+5。', btn: '我知道了' },
+      { screen: 'prep', sel: '.cta-bar .btn.primary', text: '备好了就点这里开门。头一天，我在旁边看着你。', btn: '我知道了' },
+      { screen: 'service', sel: '.queue', text: '客人进门了。气泡里是点单；下面那根彩条是耐心，走完了，人就走。', btn: '我知道了' },
+      { screen: 'service', sel: '#rowBase', text: '先选茶底。名字后头的数字是库存。', btn: '我知道了' },
+      { screen: 'service', sel: '#rowTop', text: '再选配料。', btn: '我知道了' },
+      { screen: 'service', sel: '#rowSugar', text: '最后是糖度。', btn: '我知道了' },
+      { screen: 'service', sel: '#serveBtn', text: '三样齐了，按钮就亮，点下去递出。客人耐心还没走一半就递出去，算「快速出杯」，小费也厚些。', btn: '我知道了', endHold: true },
+      { screen: 'close', sel: '.net-card', text: '打烊了。今天的净利 = 营业额 + 小费 − 进货 − 工资 − 房租 + 分店净利。', btn: '我知道了' },
+      { screen: 'close', sel: '.stats-card', text: '这里看口碑和失误。零失误、一个客人都没走，口碑还能多涨一点。', btn: '我知道了' },
+      { screen: 'close', sel: '.cta-bar .btn.primary', text: '点这里，明天的日子就来了。往后每天都会教你一点新活，我都在。', btn: '我知道了' }
     ];
     if (id === 'intro' || id === 'full') return intro;
     var ls = null; D.LESSONS.forEach(function (x) { if (x.id === id) ls = x; });
     if (ls && ls.tutSel) {
-      return [{ screen: 'service', sel: ls.tutSel, title: ls.title, text: ls.tutText, btn: '知道啦', endHold: true }];
+      return [{ screen: 'service', sel: ls.tutSel, title: ls.title, text: ls.tutText, btn: '我知道了', endHold: true }];
     }
     return [];
   }
@@ -78,7 +78,7 @@
     tl.style.display = st.title ? '' : 'none';
     root.querySelector('.tut-text').textContent = st.text;
     root.querySelector('#tutCount').textContent = (UI.tut.idx + 1) + ' / ' + UI.tut.steps.length;
-    root.querySelector('#tutBtn').textContent = st.btn || '下一步';
+    root.querySelector('#tutBtn').textContent = st.btn || '我知道了';
     UI.tutPosition();
   }
 

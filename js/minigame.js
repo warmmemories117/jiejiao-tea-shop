@@ -18,7 +18,7 @@ window.MINIGAME = (function () {
     { id: 't_pearl',     name: '大满贯', r: 73,   c1: '#F2A07A', c2: '#C14E36', ink: '#FFF6E6' }
   ];
   // 难度：球体统一放大 12%，杯子收窄
-  LEVELS.forEach(function (L) { L.r = Math.round(L.r * 1.12 * 10) / 10; });
+  LEVELS.forEach(function (L) { L.r = Math.round(L.r * 1.16 * 10) / 10; });
   var W = 340, H = 470;
   // 杯型几何（setup 里按画布大小算）
   var cx = 170, rimY = 40, bottomY = 462, topHalf = 150, botHalf = 98, LINE = 78;
@@ -59,14 +59,14 @@ window.MINIGAME = (function () {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     var avail = (modalBox ? modalBox.clientWidth - 36 : 320);
     var cw = clamp(Math.floor(avail), 260, 380);
-    W = cw; H = Math.round(cw * 1.32);
+    W = cw; H = Math.round(cw * 1.22);
     // 杯型：杯口在 rimY，杯底在 bottomY
     cx = W / 2;
-    rimY = Math.round(H * 0.11);
+    rimY = Math.round(H * 0.135);
     bottomY = H - Math.round(H * 0.018);
-    topHalf = W * 0.43;
-    botHalf = W * 0.265;
-    LINE = rimY + Math.round(H * 0.10);
+    topHalf = W * 0.395;
+    botHalf = W * 0.232;
+    LINE = rimY + Math.round(H * 0.085);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     cv.style.touchAction = 'none';
@@ -103,10 +103,11 @@ window.MINIGAME = (function () {
   // 掉落权重：小料多、大料少（难度调高）
   function nextLevel() {
     var r = Math.random();
-    if (r < 0.46) return 0;      // 西米
-    if (r < 0.79) return 1;      // 珍珠
-    if (r < 0.95) return 2;      // 椰果
-    return 3;                     // 红豆
+    if (r < 0.36) return 0;      // 西米
+    if (r < 0.68) return 1;      // 珍珠
+    if (r < 0.86) return 2;      // 椰果
+    if (r < 0.96) return 3;      // 红豆
+    return 4;                     // 芋圆（偶尔来个大的）
   }
 
   function drop() {
@@ -335,7 +336,7 @@ window.MINIGAME = (function () {
     // 下一个（杯口上方提示）+ 落点虚线
     if (!st.over) {
       var L = LEVELS[st.nextLv];
-      var ay = Math.max(L.r + 3, rimY - L.r - 9);
+      var ay = Math.max(L.r + 2, rimY - L.r - 5);
       c.save(); c.globalAlpha = 0.55; drawCircle(c, st.aim, ay, L.r, L); c.restore();
       if (st.dragging) {
         c.save(); c.strokeStyle = 'rgba(120,100,70,.30)'; c.setLineDash([3, 5]); c.lineWidth = 1.5;

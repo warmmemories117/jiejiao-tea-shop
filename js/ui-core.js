@@ -120,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.6</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.7</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -566,7 +566,7 @@ window.UI = {
       '<div class="story-top">' + IC.avatarSVG(reg.look, 58) + '<div><h3>' + esc(reg.name) + ' · 第' + ch + '段</h3><div class="story-title">' + esc(c.title) + '</div><div class="muted small">' + esc(reg.role) + '</div></div></div>' +
       '<p class="story-text">' + esc(c.text) + '</p>' +
       '<div class="story-prog">' + '●'.repeat(ch) + '○'.repeat(4 - ch) + '　熟客故事 ' + ch + '/4</div>' +
-      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">合上这一页</button></div>' +
+      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>' +
       '</div>');
   };
 
@@ -578,11 +578,11 @@ window.UI = {
     if (kind === 'letter') {
       UI.openModal('<div class="letter-paper"><div class="letter-head">✉️ 外婆的信 · 第 ' + (idx + 1) + ' 封</div><h3>' + esc(ch.title) + '</h3>' +
         '<p class="letter-text">' + esc(ch.text) + '</p><div class="letter-sign">—— 外婆</div>' +
-        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">收好这封信</button></div></div>');
+        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
     } else {
       UI.openModal('<div class="news-paper"><div class="news-head">' + (ch.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(ch.title) + '</h3>' +
         '<p class="letter-text">' + esc(ch.text) + '</p>' +
-        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">知道了</button></div></div>');
+        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
     }
   };
 
@@ -593,7 +593,7 @@ window.UI = {
     UI.openModal('<div class="lesson-modal"><div class="lesson-top">' + IC.avatarSVG(G.zhou(), 56) +
       '<div><div class="lesson-from">' + ls.from + ' · 外婆的老伙计</div><h3>' + esc(ls.title) + '</h3></div></div>' +
       '<p class="story-text">' + esc(ls.text) + '</p>' +
-      '<div class="modal-btns"><button class="btn primary" onclick="UI.acceptLesson(\'' + id + '\')">' + (ls.tutSel ? '好，边做边教我' : '知道啦') + '</button></div></div>');
+      '<div class="modal-btns"><button class="btn primary" onclick="UI.acceptLesson(\'' + id + '\')">' + '我知道了' + '</button></div></div>');
   };
   UI.acceptLesson = function (id) {
     UI.closeModal();
@@ -622,7 +622,7 @@ window.UI = {
     UI.openModal('<div class="event-modal"><div class="event-ic">' + ev.icon + '</div><h3>' + esc(ev.title) + '</h3>' +
       '<p class="event-text">' + esc(ch.result) + '</p>' +
       (te.effTxt ? '<div class="event-eff">' + esc(te.effTxt) + '</div>' : '') +
-      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal();UI.render()">好的</button></div></div>');
+      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal();UI.render()">我知道了</button></div></div>');
   };
 
   // 渲染完成后的钩子：音频、引导、营业前的弹窗（周伯课程 → 街坊事件 → 未完成的引导）
