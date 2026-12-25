@@ -12,7 +12,8 @@ window.GAME = (function () {
     elder: { bg: '#EEE4D0', cloth: '#B08D57', accs: ['glasses', 'none', 'scarf'] },
     kid: { bg: '#F7E3E8', cloth: '#E8A0B4', accs: ['cap', 'none', 'clip'] },
     nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8', accs: ['headphone', 'glasses', 'cap'] },
-    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] }
+    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] },
+    otaku: { bg: '#EDE3F5', cloth: '#8E7CC3', accs: ['headphone', 'clip', 'glasses'] }
   };
   var TASK_REP = 0.025;
   var QUALITY = {
@@ -29,6 +30,7 @@ window.GAME = (function () {
     s.flags.bailout = false;
     if (!first && s.money < 20) { s.money = G.r1(s.money + 50); s.flags.bailout = true; }
     s.stats.seasonsSeen[G.seasonId()] = true;
+    s.todayAct = null;
     s.stores.forEach(function (st) { st.today = { purchases: 0 }; });
     s.tasks = GAME.genTasks();
     GAME.checkLessons();
@@ -182,10 +184,15 @@ window.GAME = (function () {
   // ================= 开门营业 =================
   GAME.openShop = function () {
     var s = S(), store = G.curStore();
+    if (!store.menu.length) return { err: '还没有上架任何茶饮呢' };
+    var actNow = G.actOf(store);
+    if (actNow && actNow.cost) {
+      if (s.money < actNow.cost) return { err: '办活动还差 ¥' + G.fmt(G.r1(actNow.cost - s.money)) + '，先取消活动或攒攒钱' };
+      s.money = G.r1(s.money - actNow.cost);
+    }
     var f = G.forecast(store);
     var de = G.decorEff(store);
     var N = Math.max(1, Math.round(f.n * G.rand(0.9, 1.1)));
-    if (!store.menu.length) return { err: '还没有上架任何茶饮呢' };
 
     // 熟客
     var regOrders = [];
@@ -213,6 +220,15 @@ window.GAME = (function () {
       if (!rid) continue;
       orders.push(mkOrder(uid++, arch, rid, null));
     }
+    // 学生「成群结队」：三成学生会带一个同伴一起来（再多一单）
+    var extraStu = [];
+    orders.forEach(function (o) {
+      if (o.arch === 'student' && !o.regular && orders.length + extraStu.length < 44 && Math.random() < 0.3) {
+        var rid2 = pickRecipe(store, 'student');
+        if (rid2) extraStu.push(mkOrder(uid++, 'student', rid2, null));
+      }
+    });
+    if (extraStu.length) orders = orders.concat(extraStu);
     // 乱序再排到达时间
     shuffle(orders);
     var T = Math.min(124, 26 + orders.length * 2.95);
@@ -241,6 +257,12 @@ window.GAME = (function () {
     return { ok: true };
   };
 
+  function priceFor(store, arch, recipeId) {
+    var p = G.priceOf(store, recipeId);
+    if (arch === 'kid') p *= 1.15;                     // 小朋友：家长买单
+    var act = G.actOf(store); if (act && act.priceMul) p *= act.priceMul;   // 折扣活动
+    return Math.round(p * 10) / 10;
+  }
   function mkOrder(uid, arch, recipeId, reg) {
     var s = S(), store = G.curStore(), loc = G.locOf(store), de = G.decorEff(store);
     var r = D.RECIPE_MAP[recipeId];
@@ -261,7 +283,7 @@ window.GAME = (function () {
       dbl = Math.random() < dblW;
     }
     return {
-      uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: G.priceOf(store, recipeId),
+      uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: priceFor(store, arch, recipeId),
       state: 'wait', arriveAt: 0, joinedAt: null, uidKey: 'c' + uid, ice: ice, dbl: dbl,
       look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed, acc: look.accs[seed % look.accs.length] }
     };
@@ -482,6 +504,8 @@ window.GAME = (function () {
     var comboNow = SV.stats.combo;
     var tipRate = 0.06 + (fast ? 0.06 : 0) + Math.min(0.05, comboNow * 0.004);
     var tip = price * tipRate * a.tip * loc.tipMod * (c.regular ? 1.3 : 1) * (1 + (de.tip || 0));
+    if (c.arch === 'office') tip *= (fast ? 1.5 : 0.7);   // 赶时间：快给多，慢给少
+    if (c.arch === 'nightowl') tip *= 1.2;                // 夜猫子出手大方
     if (byStaff) tip *= 0.5;
     if (qm) tip *= qm.tip;
     tip = Math.round(tip * 2) / 2;
@@ -491,6 +515,7 @@ window.GAME = (function () {
     s.money = G.r1(s.money + price + tip);
     s.stats.cups++; s.stats.revenue += price; s.stats.tips += tip;
     var repGain = (0.003 * (1 + (de.rep || 0)) + (fast ? 0.001 : 0)) * (qm ? qm.rep : 1) + ((qm && qm.extraRep) || 0);
+    if (c.arch === 'elder' || c.arch === 'visitor') repGain += 0.002;   // 口口相传 / 拍照打卡
     s.rep = G.clamp(Math.round((s.rep + repGain) * 1000) / 1000, 0.5, 5);
 
     // 任务

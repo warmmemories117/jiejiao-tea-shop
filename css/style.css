@@ -1033,3 +1033,24 @@ body { -webkit-font-smoothing: auto; }
 @media (max-width: 360px) {
   #rowBase, #rowTop { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
 }
+
+/* ================= v4.0：客群特质 / 今日活动 / 员工特长 / 店长下拉 ================= */
+.act-card { margin: 10px 14px 0; padding: 10px 12px 9px; }
+.act-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.act-head b { font-size: 14px; letter-spacing: 1px; font-family: "Songti SC", "STSong", serif; }
+.act-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.act-chip { font-size: 12px; padding: 6px 10px; }
+.act-chip em { font-style: normal; font-size: 10.5px; color: var(--muted); }
+.act-chip.on em { color: #EAF2DD; }
+.act-desc { margin-top: 7px; font-size: 12px; line-height: 1.55; color: #5C5446; }
+.act-desc.muted { color: var(--muted); }
+@media (min-width: 760px) {
+  .act-card { margin: 12px 16px 0; }
+  .act-chip { font-size: 14px; }
+  .act-desc { font-size: 13.5px; }
+}
+.sr-spec { margin-top: 4px; font-size: 12px; color: #7A5A1E; background: #FBF1DC; border: 1px dashed #DCC392; border-radius: 8px; padding: 3px 8px; display: inline-block; }
+.bc-lead .mini-select { vertical-align: middle; }
+.fc-traits { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 2px; }
+.fc-traits span { font-size: 10.5px; color: #7A5A1E; background: #FBF1DC; border: 1px solid #E6D5AE; border-radius: 99px; padding: 1px 7px; }
+@media (min-width: 760px) { .fc-traits span { font-size: 12px; } }

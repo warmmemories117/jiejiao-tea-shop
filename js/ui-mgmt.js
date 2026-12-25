@@ -151,6 +151,7 @@
         '<div class="sr-main">' +
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span> Lv' + x.lv + (x.lead ? ' <span class="tag lead">店长</span>' : '') + '</div>' +
           '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(x) - 1) * 100) + '%' : '') + '</div>' +
+          (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
           '<div class="sr-ops">' +
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
@@ -170,6 +171,7 @@
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span></div>' +
           '<div class="sr-meta">每 ' + c.speed.toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(c.acc * 100) + '% · 日薪 ¥' + c.wage + (c.reqRep ? ' · 需口碑 ' + c.reqRep.toFixed(1) + '★' : '') + '</div>' +
           '<div class="sr-desc">' + c.desc + '</div>' +
+          (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
         '</div>' +
         (canRep && canMoney
           ? '<button class="btn tiny primary" onclick="UI.hire(\'' + c.id + '\')">雇用 ¥' + c.hire + '</button>'
@@ -180,8 +182,16 @@
   }
   UI.onAssign = function (el, id) {
     var idx = Number(el.value);
+    var x = S().staff[id];
+    if (x && x.lead && x.store === idx) { return; }   // 本来就是这家店的店长：别把店长给选没了
     var r = GAME.assignStaff(id, idx, false);
     if (r && r.err) UI.toast(r.err, 'bad'); else UI.sfx('click');
+    UI.render();
+  };
+  UI.setBranchLead = function (idx, id) {
+    if (!id) return;
+    var r = GAME.assignStaff(id, idx, true);
+    if (r && r.err) UI.toast(r.err, 'bad'); else UI.toast(D.STAFF_MAP[id].name + ' 上任「' + G.storeName(S().stores[idx]) + '」的店长', 'good');
     UI.render();
   };
   UI.setLead = function (id) {
@@ -249,7 +259,14 @@
           out += '<button class="chip mini' + ((st.focus || 'classic') === f.id ? ' on' : '') + '" onclick="UI.setFocus(' + idx + ',\'' + f.id + '\')">' + f.icon + ' ' + f.name + '</button>';
         });
         out += '</span></div>';
-        out += '<div class="bc-line">店长：' + (lead ? '<b>' + D.STAFF_MAP[lead].name + '</b>（加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%）' : '<span class="bad">无店长！尽快指派</span>') + '</div>';
+        var lopts = '<option value="">（无店长）</option>';
+        Object.keys(s.staff).forEach(function (id) {
+          var stf = s.staff[id];
+          if (stf.lead && id !== lead) return;
+          lopts += '<option value="' + id + '"' + (id === lead ? ' selected' : '') + '>' + D.STAFF_MAP[id].name + (D.STAFF_MAP[id].spec ? ' · ' + D.STAFF_MAP[id].spec.name : '') + '</option>';
+        });
+        out += '<div class="bc-line bc-lead">店长：<select class="mini-select" onchange="UI.setBranchLead(' + idx + ', this.value)">' + lopts + '</select>' +
+          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
       }
       out += '<div class="bc-ops">' +
         (upCost != null ? '<button class="btn tiny" onclick="UI.upgrade(' + idx + ')">扩建 Lv' + (st.lv + 1) + ' ¥' + upCost + '</button>' : '<span class="tag">已满级</span>') +

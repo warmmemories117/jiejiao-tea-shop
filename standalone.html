@@ -1043,6 +1043,27 @@ body { -webkit-font-smoothing: auto; }
   #rowBase, #rowTop { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
 }
 
+/* ================= v4.0：客群特质 / 今日活动 / 员工特长 / 店长下拉 ================= */
+.act-card { margin: 10px 14px 0; padding: 10px 12px 9px; }
+.act-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.act-head b { font-size: 14px; letter-spacing: 1px; font-family: "Songti SC", "STSong", serif; }
+.act-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.act-chip { font-size: 12px; padding: 6px 10px; }
+.act-chip em { font-style: normal; font-size: 10.5px; color: var(--muted); }
+.act-chip.on em { color: #EAF2DD; }
+.act-desc { margin-top: 7px; font-size: 12px; line-height: 1.55; color: #5C5446; }
+.act-desc.muted { color: var(--muted); }
+@media (min-width: 760px) {
+  .act-card { margin: 12px 16px 0; }
+  .act-chip { font-size: 14px; }
+  .act-desc { font-size: 13.5px; }
+}
+.sr-spec { margin-top: 4px; font-size: 12px; color: #7A5A1E; background: #FBF1DC; border: 1px dashed #DCC392; border-radius: 8px; padding: 3px 8px; display: inline-block; }
+.bc-lead .mini-select { vertical-align: middle; }
+.fc-traits { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 2px; }
+.fc-traits span { font-size: 10.5px; color: #7A5A1E; background: #FBF1DC; border: 1px solid #E6D5AE; border-radius: 99px; padding: 1px 7px; }
+@media (min-width: 760px) { .fc-traits span { font-size: 12px; } }
+
 </style>
 </head>
 <body>
@@ -1835,6 +1856,56 @@ D.STORY_TOWN = [
   ];
 })();
 
+/* ================================================================
+   v4.0 扩展：客群特色 + 二次元客群 + 今日活动 + 特长员工
+   ================================================================ */
+(function () {
+  // —— 六类客群各有「特色」——
+  D.ARCHS.student.trait = { name: '成群结队', desc: '三成学生拉着同伴一起来，一单变两单' };
+  D.ARCHS.office.trait = { name: '赶时间', desc: '耐心过半前递出，小费 ×1.5；拖过了只给 ×0.7' };
+  D.ARCHS.elder.trait = { name: '口口相传', desc: '每招待一位长辈，口碑额外 +0.002' };
+  D.ARCHS.kid.trait = { name: '家长买单', desc: '小朋友那一单按 1.15 倍收钱' };
+  D.ARCHS.nightowl.trait = { name: '夜里加料', desc: '小费 ×1.2，更爱点双份' };
+  D.ARCHS.visitor.trait = { name: '拍照打卡', desc: '每招待一位游客，口碑额外 +0.002' };
+
+  // —— 第七类客群：二次元（平时不出门，靠 COS 店员或联名活动引来）——
+  D.ARCHS.otaku = { id: 'otaku', name: '二次元', patience: 26, tip: 1.3, desc: '为爱买单：爱奶盖芝士、爱限定、爱联名',
+    trait: { name: '为爱买单', desc: '客单价与小费都高；只有「二次元引力」在场时才会出现' } };
+  if (D.ARCH_IDS.indexOf('otaku') < 0) D.ARCH_IDS.push('otaku');
+  D.ARCH_ICE.otaku = { hot: 0.08, none: 0.26, less: 0.30, normal: 0.36 };
+
+  // —— 今日活动（联动 / 折扣），开门前在营业前界面选一个 ——
+  D.ACTS = [
+    { id: 'act_anime', name: '二次元联动', icon: '🎀', cost: 30, flow: 1.15, otaku: 0.26,
+      desc: '和隔壁漫展联名挂痛旗：二次元客人成群来（另带一成半客流）。成本 ¥30' },
+    { id: 'act_half', name: '第二杯半价', icon: '🥤', cost: 0, flow: 1.30, priceMul: 0.8,
+      desc: '全场第二杯半价：客流 +30%，但每一单只按八折收钱' },
+    { id: 'act_sticker', name: '打卡送贴纸', icon: '✨', cost: 12, visitor: 1.4, otaku: 0.10,
+      desc: '买茶送限定贴纸：游客 ×1.4，还会引来一些二次元客人。成本 ¥12' },
+    { id: 'act_elder', name: '街坊茶话日', icon: '🍵', cost: 0, elder: 1.6,
+      desc: '给街坊长辈免费续水：长辈客流 ×1.6' },
+    { id: 'act_night', name: '夜宵场', icon: '🌙', cost: 0, nightowl: 1.8,
+      desc: '城墙根下的夜宵场：夜猫子 ×1.8' }
+  ];
+  D.ACT_MAP = {}; D.ACTS.forEach(function (a) { D.ACT_MAP[a.id] = a; });
+
+  // —— 带「特长」的新员工 ——
+  D.STAFF = D.STAFF.concat([
+    { id: 'st_kexinyi', name: '可馨怡', role: 'COS 女孩', skill: 2, speed: 12.5, acc: 0.88, wage: 38, hire: 320, reqRep: 2.2,
+      desc: '喜欢扮成各种角色来打工，往门口一站，拍照的人就排起队。',
+      spec: { key: 'otaku', mult: 1.3, name: '二次元引力', desc: '当班时店里多出二次元客流（×1.3）' } },
+    { id: 'st_daliu', name: '大刘', role: '社区团长', skill: 2, speed: 13.5, acc: 0.86, wage: 34, hire: 240, reqRep: 1.9,
+      desc: '管着三个街坊群，谁家要什么都清楚，嗓门大、人缘更好。',
+      spec: { key: 'elder', mult: 1.3, name: '街坊人脉', desc: '当班时街坊长辈客流 ×1.3' } },
+    { id: 'st_vivi', name: 'Vivi', role: '探店博主', skill: 2, speed: 13.0, acc: 0.90, wage: 44, hire: 380, reqRep: 2.6,
+      desc: '随手一拍就是封面图。她来过的小店，第二天总有人举着手机找来。',
+      spec: { key: 'visitor', mult: 1.3, name: '种草体质', desc: '当班时游客客流 ×1.3' } },
+    { id: 'st_along', name: '阿龙', role: '夜班保安', skill: 1, speed: 14.5, acc: 0.84, wage: 26, hire: 160, reqRep: 1.4,
+      desc: '下了夜班来打零工，跟整条街的夜猫子都熟。',
+      spec: { key: 'nightowl', mult: 1.4, name: '夜猫子磁场', desc: '当班时夜猫子客流 ×1.4' } }
+  ]);
+})();
+
 </script>
 <script>
 /* 《街角茶饮铺》SVG 图标 —— 杯子、配料、头像、店面 */
@@ -2587,18 +2658,52 @@ Object.assign(window.EMOJI_ART, {
   };
 
   // 客群权重（含节日加权）
+  // 当班员工的「特长」加成（如可馨怡的二次元引力）
+  G.specMult = function (store) {
+    var m = {};
+    try {
+      if (!window.S) return m;
+      var idx = window.S.stores.indexOf(store);
+      Object.keys(window.S.staff).forEach(function (id) {
+        var x = window.S.staff[id]; if (x.store !== idx) return;
+        var c = D.STAFF_MAP[id]; if (!c || !c.spec) return;
+        var k = c.spec.key; m[k] = (m[k] || 1) * c.spec.mult;
+      });
+    } catch (e) {}
+    return m;
+  };
+  // 今日活动（只对今天驻店的这家店生效）
+  G.actOf = function (store) {
+    try {
+      var s = window.S; if (!s || !s.todayAct) return null;
+      if (s.stores.indexOf(store) !== s.active) return null;
+      return D.ACT_MAP[s.todayAct] || null;
+    } catch (e) { return null; }
+  };
   G.mixFor = function (store, fest) {
     var loc = D.LOC_MAP[store.locId];
     var w = {}, sum = 0;
     var fair = G.isFairDay();
+    var sp = G.specMult(store), act = G.actOf(store);
     D.ARCH_IDS.forEach(function (a) {
       var v = loc.weights[a] || 0;
+      if (a === 'otaku') v = 0;                           // 二次元：平时没有，靠「引力」或联动带进来
       if (fest && fest.mix && fest.mix[a]) v *= fest.mix[a];
       if (fair) { if (a === 'visitor') v *= 1.6; if (a === 'student') v *= 1.15; }
+      if (sp[a] && sp[a] !== 1) v *= sp[a];
+      if (act) {
+        if (act.elder && a === 'elder') v *= act.elder;
+        if (act.visitor && a === 'visitor') v *= act.visitor;
+        if (act.nightowl && a === 'nightowl') v *= act.nightowl;
+      }
       w[a] = v; sum += v;
     });
-    if (sum <= 0) { D.ARCH_IDS.forEach(function (a) { w[a] = 1 / 6; }); return w; }
-    D.ARCH_IDS.forEach(function (a) { w[a] = w[a] / sum; });
+    var ot = 0;
+    if (sp.otaku > 1) ot += 0.16 * sp.otaku;              // COS 店员当班
+    if (act && act.otaku) ot += act.otaku;                 // 联动 / 贴纸活动
+    if (ot > 0) { w.otaku = ot; sum += ot; }
+    if (sum <= 0) { D.ARCH_IDS.forEach(function (a) { w[a] = 1 / D.ARCH_IDS.length; }); return w; }
+    D.ARCH_IDS.forEach(function (a) { w[a] = (w[a] || 0) / sum; });
     return w;
   };
 
@@ -2624,6 +2729,12 @@ Object.assign(window.EMOJI_ART, {
     if (arch === 'kid' && ['t_pudding', 't_mochi', 't_pearl', 't_sago', 't_taro'].indexOf(r.top) >= 0) a += 0.3;
     if (arch === 'nightowl' && ['t_cheese', 't_konjac', 't_pearl', 't_pudding'].indexOf(r.top) >= 0) a += 0.2;
     if (arch === 'visitor' && ['t_jelly', 't_sakura', 't_berry', 't_chestnut', 't_pear', 't_pearl', 't_milkfoam'].indexOf(r.top) >= 0) a += 0.25;
+    if (arch === 'otaku') {
+      if (s === 's50' || s === 's70') a += 0.25;
+      if (['t_milkfoam', 't_cheese', 't_mochi', 't_pudding', 't_sakura', 't_taro'].indexOf(r.top) >= 0) a += 0.3;
+      if (['b_matcha', 'b_peach', 'b_osmanthus', 'b_coldbrew'].indexOf(r.base) >= 0) a += 0.25;
+      if (r.season) a += 0.2;
+    }
     if (D.TOP_MAP[r.top].season) a += 0.2;
     return G.clamp(a, 0.25, 1.5);
   };
@@ -2697,6 +2808,7 @@ Object.assign(window.EMOJI_ART, {
     var d = loc.baseFlow * w.flow * s.flow * (f ? f.flow : 1) * G.repFactor() * (1 + de.flow) * G.lvFlow(store) * pf;
     if (S.compDays > 0) d *= 0.85;
     if (G.isFairDay()) d *= 1.35;
+    var act = G.actOf(store); if (act && act.flow) d *= act.flow;
     return d;
   };
   G.forecast = function (store) {
@@ -2848,6 +2960,7 @@ Object.assign(window.EMOJI_ART, {
       mainCh: 0, townCh: 0, customRecipes: [],
       teachQueue: [], mainQueue: [], storyQueue: [],
       compDays: 0, fairDay: 0,
+      todayAct: null,
       eventLog: [], todayEvent: null,
       log: []
     };
@@ -3345,7 +3458,8 @@ window.GAME = (function () {
     elder: { bg: '#EEE4D0', cloth: '#B08D57', accs: ['glasses', 'none', 'scarf'] },
     kid: { bg: '#F7E3E8', cloth: '#E8A0B4', accs: ['cap', 'none', 'clip'] },
     nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8', accs: ['headphone', 'glasses', 'cap'] },
-    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] }
+    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] },
+    otaku: { bg: '#EDE3F5', cloth: '#8E7CC3', accs: ['headphone', 'clip', 'glasses'] }
   };
   var TASK_REP = 0.025;
   var QUALITY = {
@@ -3362,6 +3476,7 @@ window.GAME = (function () {
     s.flags.bailout = false;
     if (!first && s.money < 20) { s.money = G.r1(s.money + 50); s.flags.bailout = true; }
     s.stats.seasonsSeen[G.seasonId()] = true;
+    s.todayAct = null;
     s.stores.forEach(function (st) { st.today = { purchases: 0 }; });
     s.tasks = GAME.genTasks();
     GAME.checkLessons();
@@ -3515,10 +3630,15 @@ window.GAME = (function () {
   // ================= 开门营业 =================
   GAME.openShop = function () {
     var s = S(), store = G.curStore();
+    if (!store.menu.length) return { err: '还没有上架任何茶饮呢' };
+    var actNow = G.actOf(store);
+    if (actNow && actNow.cost) {
+      if (s.money < actNow.cost) return { err: '办活动还差 ¥' + G.fmt(G.r1(actNow.cost - s.money)) + '，先取消活动或攒攒钱' };
+      s.money = G.r1(s.money - actNow.cost);
+    }
     var f = G.forecast(store);
     var de = G.decorEff(store);
     var N = Math.max(1, Math.round(f.n * G.rand(0.9, 1.1)));
-    if (!store.menu.length) return { err: '还没有上架任何茶饮呢' };
 
     // 熟客
     var regOrders = [];
@@ -3546,6 +3666,15 @@ window.GAME = (function () {
       if (!rid) continue;
       orders.push(mkOrder(uid++, arch, rid, null));
     }
+    // 学生「成群结队」：三成学生会带一个同伴一起来（再多一单）
+    var extraStu = [];
+    orders.forEach(function (o) {
+      if (o.arch === 'student' && !o.regular && orders.length + extraStu.length < 44 && Math.random() < 0.3) {
+        var rid2 = pickRecipe(store, 'student');
+        if (rid2) extraStu.push(mkOrder(uid++, 'student', rid2, null));
+      }
+    });
+    if (extraStu.length) orders = orders.concat(extraStu);
     // 乱序再排到达时间
     shuffle(orders);
     var T = Math.min(124, 26 + orders.length * 2.95);
@@ -3574,6 +3703,12 @@ window.GAME = (function () {
     return { ok: true };
   };
 
+  function priceFor(store, arch, recipeId) {
+    var p = G.priceOf(store, recipeId);
+    if (arch === 'kid') p *= 1.15;                     // 小朋友：家长买单
+    var act = G.actOf(store); if (act && act.priceMul) p *= act.priceMul;   // 折扣活动
+    return Math.round(p * 10) / 10;
+  }
   function mkOrder(uid, arch, recipeId, reg) {
     var s = S(), store = G.curStore(), loc = G.locOf(store), de = G.decorEff(store);
     var r = D.RECIPE_MAP[recipeId];
@@ -3594,7 +3729,7 @@ window.GAME = (function () {
       dbl = Math.random() < dblW;
     }
     return {
-      uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: G.priceOf(store, recipeId),
+      uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: priceFor(store, arch, recipeId),
       state: 'wait', arriveAt: 0, joinedAt: null, uidKey: 'c' + uid, ice: ice, dbl: dbl,
       look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed, acc: look.accs[seed % look.accs.length] }
     };
@@ -3815,6 +3950,8 @@ window.GAME = (function () {
     var comboNow = SV.stats.combo;
     var tipRate = 0.06 + (fast ? 0.06 : 0) + Math.min(0.05, comboNow * 0.004);
     var tip = price * tipRate * a.tip * loc.tipMod * (c.regular ? 1.3 : 1) * (1 + (de.tip || 0));
+    if (c.arch === 'office') tip *= (fast ? 1.5 : 0.7);   // 赶时间：快给多，慢给少
+    if (c.arch === 'nightowl') tip *= 1.2;                // 夜猫子出手大方
     if (byStaff) tip *= 0.5;
     if (qm) tip *= qm.tip;
     tip = Math.round(tip * 2) / 2;
@@ -3824,6 +3961,7 @@ window.GAME = (function () {
     s.money = G.r1(s.money + price + tip);
     s.stats.cups++; s.stats.revenue += price; s.stats.tips += tip;
     var repGain = (0.003 * (1 + (de.rep || 0)) + (fast ? 0.001 : 0)) * (qm ? qm.rep : 1) + ((qm && qm.extraRep) || 0);
+    if (c.arch === 'elder' || c.arch === 'visitor') repGain += 0.002;   // 口口相传 / 拍照打卡
     s.rep = G.clamp(Math.round((s.rep + repGain) * 1000) / 1000, 0.5, 5);
 
     // 任务
@@ -4249,7 +4387,7 @@ window.GAME = (function () {
 /* 《街角茶饮铺》界面核心：通用组件、标题、营业前、打烊结算 */
 window.UI = {
   screen: 'title', overlay: null, overlayArg: null, recipeTab: 'own', story: null, modal: null,
-  ARCH_EMOJI: { student: '🎒', office: '💼', elder: '🍵', kid: '🧒', nightowl: '🌙', visitor: '📷' }
+  ARCH_EMOJI: { student: '🎒', office: '💼', elder: '🍵', kid: '🧒', nightowl: '🌙', visitor: '📷', otaku: '🎀' }
 };
 
 (function () {
@@ -4368,7 +4506,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.9</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.0</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -4425,6 +4563,24 @@ window.UI = {
     return out + '</div>';
   }
 
+  // 今日活动（联动 / 折扣）：开门前选一个
+  function actHTML(store) {
+    var s = S(), cur = s.todayAct;
+    var out = '<div class="card act-card"><div class="act-head"><b>今日活动</b><span class="muted small">开门前挑一个（也可不挑），只对今天这家店生效</span></div><div class="act-chips">';
+    D.ACTS.forEach(function (a) {
+      out += '<button class="chip act-chip' + (cur === a.id ? ' on' : '') + '" onclick="UI.setAct(\'' + a.id + '\')" title="' + esc(a.desc) + '">' + a.icon + ' ' + a.name + (a.cost ? ' <em>¥' + a.cost + '</em>' : '') + '</button>';
+    });
+    out += '</div>';
+    if (cur && D.ACT_MAP[cur]) out += '<div class="act-desc">' + D.ACT_MAP[cur].icon + ' ' + esc(D.ACT_MAP[cur].desc) + '</div>';
+    else out += '<div class="act-desc muted">不办活动也成——点上面任意一个就办。</div>';
+    return out + '</div>';
+  }
+  UI.setAct = function (id) {
+    var s = S();
+    s.todayAct = (s.todayAct === id) ? null : id;
+    try { UI.sfx('click'); } catch (e) {}
+    G.save(); UI.render();
+  };
   function forecastHTML(store) {
     var d = G.today(), w = G.weather(), f = d.festival, loc = G.locOf(store);
     var fc = G.forecast(store), de = G.decorEff(store);
@@ -4432,11 +4588,15 @@ window.UI = {
     var mixHtml = '';
     D.ARCH_IDS.forEach(function (a) {
       if ((mix[a] || 0) < 0.03) return;
-      mixHtml += '<span class="mix-chip">' + UI.ARCH_EMOJI[a] + ' ' + D.ARCHS[a].name + ' ' + Math.round(mix[a] * 100) + '%</span>';
+      var tr = D.ARCHS[a].trait;
+      mixHtml += '<span class="mix-chip" title="' + esc(tr ? ('【' + tr.name + '】' + tr.desc) : '') + '">' + UI.ARCH_EMOJI[a] + ' ' + D.ARCHS[a].name + ' ' + Math.round(mix[a] * 100) + '%</span>';
     });
     return '<div class="card forecast">' +
       '<div class="fc-top"><span class="fc-title">今日预测</span><b class="fc-num">约 ' + fc.lo + '–' + fc.hi + ' 位客人</b></div>' +
       '<div class="fc-mix">' + mixHtml + '</div>' +
+      '<div class="fc-traits">' + D.ARCH_IDS.filter(function (a) { return (mix[a] || 0) >= 0.03; }).map(function (a) {
+        var t = D.ARCHS[a].trait; return t ? '<span title="' + esc(t.desc) + '">' + t.name + '</span>' : '';
+      }).join('') + '</div>' +
       '<div class="fc-factors">' +
         '<span class="fac">' + w.icon + ' ' + w.name + ' ×' + w.flow.toFixed(2) + '</span>' +
         '<span class="fac">' + d.season.icon + ' ' + d.season.name + ' ×' + d.season.flow.toFixed(2) + '</span>' +
@@ -4596,6 +4756,7 @@ window.UI = {
       '<span class="b-season">' + d.season.icon + ' ' + d.season.name + '</span>' +
       (f ? '<span class="b-fest">' + f.icon + ' ' + f.name + '</span>' : '') +
       '<span class="b-day">' + d.label + '</span></div>' +
+      actHTML(store) +
       '<div class="prep-main">' +
         '<div class="prep-col">' + forecastHTML(store) + menuHTML(store) + '</div>' +
         '<div class="prep-col">' + stockHTML(store) + tasksHTML() + '</div>' +
@@ -5440,6 +5601,7 @@ window.UI = {
         '<div class="sr-main">' +
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span> Lv' + x.lv + (x.lead ? ' <span class="tag lead">店长</span>' : '') + '</div>' +
           '<div class="sr-meta">每 ' + G.staffSpeed(id).toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(G.staffAcc(id) * 100) + '% · 日薪 ¥' + G.fmt(G.wageOf(id)) + (x.lead ? ' · 店长加成 +' + Math.round((G.managerMult(x) - 1) * 100) + '%' : '') + '</div>' +
+          (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
           '<div class="sr-ops">' +
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
@@ -5459,6 +5621,7 @@ window.UI = {
           '<div class="sr-name">' + c.name + ' <span class="sr-role">' + c.role + '</span> <span class="sr-skill">' + skillStars(c.skill) + '</span></div>' +
           '<div class="sr-meta">每 ' + c.speed.toFixed(1) + ' 秒出 1 杯 · 准确 ' + Math.round(c.acc * 100) + '% · 日薪 ¥' + c.wage + (c.reqRep ? ' · 需口碑 ' + c.reqRep.toFixed(1) + '★' : '') + '</div>' +
           '<div class="sr-desc">' + c.desc + '</div>' +
+          (c.spec ? '<div class="sr-spec">✦ 特长 · ' + c.spec.name + '：' + c.spec.desc + '</div>' : '') +
         '</div>' +
         (canRep && canMoney
           ? '<button class="btn tiny primary" onclick="UI.hire(\'' + c.id + '\')">雇用 ¥' + c.hire + '</button>'
@@ -5469,8 +5632,16 @@ window.UI = {
   }
   UI.onAssign = function (el, id) {
     var idx = Number(el.value);
+    var x = S().staff[id];
+    if (x && x.lead && x.store === idx) { return; }   // 本来就是这家店的店长：别把店长给选没了
     var r = GAME.assignStaff(id, idx, false);
     if (r && r.err) UI.toast(r.err, 'bad'); else UI.sfx('click');
+    UI.render();
+  };
+  UI.setBranchLead = function (idx, id) {
+    if (!id) return;
+    var r = GAME.assignStaff(id, idx, true);
+    if (r && r.err) UI.toast(r.err, 'bad'); else UI.toast(D.STAFF_MAP[id].name + ' 上任「' + G.storeName(S().stores[idx]) + '」的店长', 'good');
     UI.render();
   };
   UI.setLead = function (id) {
@@ -5538,7 +5709,14 @@ window.UI = {
           out += '<button class="chip mini' + ((st.focus || 'classic') === f.id ? ' on' : '') + '" onclick="UI.setFocus(' + idx + ',\'' + f.id + '\')">' + f.icon + ' ' + f.name + '</button>';
         });
         out += '</span></div>';
-        out += '<div class="bc-line">店长：' + (lead ? '<b>' + D.STAFF_MAP[lead].name + '</b>（加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%）' : '<span class="bad">无店长！尽快指派</span>') + '</div>';
+        var lopts = '<option value="">（无店长）</option>';
+        Object.keys(s.staff).forEach(function (id) {
+          var stf = s.staff[id];
+          if (stf.lead && id !== lead) return;
+          lopts += '<option value="' + id + '"' + (id === lead ? ' selected' : '') + '>' + D.STAFF_MAP[id].name + (D.STAFF_MAP[id].spec ? ' · ' + D.STAFF_MAP[id].spec.name : '') + '</option>';
+        });
+        out += '<div class="bc-line bc-lead">店长：<select class="mini-select" onchange="UI.setBranchLead(' + idx + ', this.value)">' + lopts + '</select>' +
+          (lead ? ' <span class="muted">加成 +' + Math.round((G.managerMult(s.staff[lead]) - 1) * 100) + '%</span>' : ' <span class="bad">无店长！尽快指派</span>') + '</div>';
       }
       out += '<div class="bc-ops">' +
         (upCost != null ? '<button class="btn tiny" onclick="UI.upgrade(' + idx + ')">扩建 Lv' + (st.lv + 1) + ' ¥' + upCost + '</button>' : '<span class="tag">已满级</span>') +

@@ -1,7 +1,7 @@
 /* 《街角茶饮铺》界面核心：通用组件、标题、营业前、打烊结算 */
 window.UI = {
   screen: 'title', overlay: null, overlayArg: null, recipeTab: 'own', story: null, modal: null,
-  ARCH_EMOJI: { student: '🎒', office: '💼', elder: '🍵', kid: '🧒', nightowl: '🌙', visitor: '📷' }
+  ARCH_EMOJI: { student: '🎒', office: '💼', elder: '🍵', kid: '🧒', nightowl: '🌙', visitor: '📷', otaku: '🎀' }
 };
 
 (function () {
@@ -120,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.9</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.0</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -177,6 +177,24 @@ window.UI = {
     return out + '</div>';
   }
 
+  // 今日活动（联动 / 折扣）：开门前选一个
+  function actHTML(store) {
+    var s = S(), cur = s.todayAct;
+    var out = '<div class="card act-card"><div class="act-head"><b>今日活动</b><span class="muted small">开门前挑一个（也可不挑），只对今天这家店生效</span></div><div class="act-chips">';
+    D.ACTS.forEach(function (a) {
+      out += '<button class="chip act-chip' + (cur === a.id ? ' on' : '') + '" onclick="UI.setAct(\'' + a.id + '\')" title="' + esc(a.desc) + '">' + a.icon + ' ' + a.name + (a.cost ? ' <em>¥' + a.cost + '</em>' : '') + '</button>';
+    });
+    out += '</div>';
+    if (cur && D.ACT_MAP[cur]) out += '<div class="act-desc">' + D.ACT_MAP[cur].icon + ' ' + esc(D.ACT_MAP[cur].desc) + '</div>';
+    else out += '<div class="act-desc muted">不办活动也成——点上面任意一个就办。</div>';
+    return out + '</div>';
+  }
+  UI.setAct = function (id) {
+    var s = S();
+    s.todayAct = (s.todayAct === id) ? null : id;
+    try { UI.sfx('click'); } catch (e) {}
+    G.save(); UI.render();
+  };
   function forecastHTML(store) {
     var d = G.today(), w = G.weather(), f = d.festival, loc = G.locOf(store);
     var fc = G.forecast(store), de = G.decorEff(store);
@@ -184,11 +202,15 @@ window.UI = {
     var mixHtml = '';
     D.ARCH_IDS.forEach(function (a) {
       if ((mix[a] || 0) < 0.03) return;
-      mixHtml += '<span class="mix-chip">' + UI.ARCH_EMOJI[a] + ' ' + D.ARCHS[a].name + ' ' + Math.round(mix[a] * 100) + '%</span>';
+      var tr = D.ARCHS[a].trait;
+      mixHtml += '<span class="mix-chip" title="' + esc(tr ? ('【' + tr.name + '】' + tr.desc) : '') + '">' + UI.ARCH_EMOJI[a] + ' ' + D.ARCHS[a].name + ' ' + Math.round(mix[a] * 100) + '%</span>';
     });
     return '<div class="card forecast">' +
       '<div class="fc-top"><span class="fc-title">今日预测</span><b class="fc-num">约 ' + fc.lo + '–' + fc.hi + ' 位客人</b></div>' +
       '<div class="fc-mix">' + mixHtml + '</div>' +
+      '<div class="fc-traits">' + D.ARCH_IDS.filter(function (a) { return (mix[a] || 0) >= 0.03; }).map(function (a) {
+        var t = D.ARCHS[a].trait; return t ? '<span title="' + esc(t.desc) + '">' + t.name + '</span>' : '';
+      }).join('') + '</div>' +
       '<div class="fc-factors">' +
         '<span class="fac">' + w.icon + ' ' + w.name + ' ×' + w.flow.toFixed(2) + '</span>' +
         '<span class="fac">' + d.season.icon + ' ' + d.season.name + ' ×' + d.season.flow.toFixed(2) + '</span>' +
@@ -348,6 +370,7 @@ window.UI = {
       '<span class="b-season">' + d.season.icon + ' ' + d.season.name + '</span>' +
       (f ? '<span class="b-fest">' + f.icon + ' ' + f.name + '</span>' : '') +
       '<span class="b-day">' + d.label + '</span></div>' +
+      actHTML(store) +
       '<div class="prep-main">' +
         '<div class="prep-col">' + forecastHTML(store) + menuHTML(store) + '</div>' +
         '<div class="prep-col">' + stockHTML(store) + tasksHTML() + '</div>' +

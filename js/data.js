@@ -764,3 +764,53 @@ D.STORY_TOWN = [
     '一天三个任务，全做完的口碑奖励可不少。'
   ];
 })();
+
+/* ================================================================
+   v4.0 扩展：客群特色 + 二次元客群 + 今日活动 + 特长员工
+   ================================================================ */
+(function () {
+  // —— 六类客群各有「特色」——
+  D.ARCHS.student.trait = { name: '成群结队', desc: '三成学生拉着同伴一起来，一单变两单' };
+  D.ARCHS.office.trait = { name: '赶时间', desc: '耐心过半前递出，小费 ×1.5；拖过了只给 ×0.7' };
+  D.ARCHS.elder.trait = { name: '口口相传', desc: '每招待一位长辈，口碑额外 +0.002' };
+  D.ARCHS.kid.trait = { name: '家长买单', desc: '小朋友那一单按 1.15 倍收钱' };
+  D.ARCHS.nightowl.trait = { name: '夜里加料', desc: '小费 ×1.2，更爱点双份' };
+  D.ARCHS.visitor.trait = { name: '拍照打卡', desc: '每招待一位游客，口碑额外 +0.002' };
+
+  // —— 第七类客群：二次元（平时不出门，靠 COS 店员或联名活动引来）——
+  D.ARCHS.otaku = { id: 'otaku', name: '二次元', patience: 26, tip: 1.3, desc: '为爱买单：爱奶盖芝士、爱限定、爱联名',
+    trait: { name: '为爱买单', desc: '客单价与小费都高；只有「二次元引力」在场时才会出现' } };
+  if (D.ARCH_IDS.indexOf('otaku') < 0) D.ARCH_IDS.push('otaku');
+  D.ARCH_ICE.otaku = { hot: 0.08, none: 0.26, less: 0.30, normal: 0.36 };
+
+  // —— 今日活动（联动 / 折扣），开门前在营业前界面选一个 ——
+  D.ACTS = [
+    { id: 'act_anime', name: '二次元联动', icon: '🎀', cost: 30, flow: 1.15, otaku: 0.26,
+      desc: '和隔壁漫展联名挂痛旗：二次元客人成群来（另带一成半客流）。成本 ¥30' },
+    { id: 'act_half', name: '第二杯半价', icon: '🥤', cost: 0, flow: 1.30, priceMul: 0.8,
+      desc: '全场第二杯半价：客流 +30%，但每一单只按八折收钱' },
+    { id: 'act_sticker', name: '打卡送贴纸', icon: '✨', cost: 12, visitor: 1.4, otaku: 0.10,
+      desc: '买茶送限定贴纸：游客 ×1.4，还会引来一些二次元客人。成本 ¥12' },
+    { id: 'act_elder', name: '街坊茶话日', icon: '🍵', cost: 0, elder: 1.6,
+      desc: '给街坊长辈免费续水：长辈客流 ×1.6' },
+    { id: 'act_night', name: '夜宵场', icon: '🌙', cost: 0, nightowl: 1.8,
+      desc: '城墙根下的夜宵场：夜猫子 ×1.8' }
+  ];
+  D.ACT_MAP = {}; D.ACTS.forEach(function (a) { D.ACT_MAP[a.id] = a; });
+
+  // —— 带「特长」的新员工 ——
+  D.STAFF = D.STAFF.concat([
+    { id: 'st_kexinyi', name: '可馨怡', role: 'COS 女孩', skill: 2, speed: 12.5, acc: 0.88, wage: 38, hire: 320, reqRep: 2.2,
+      desc: '喜欢扮成各种角色来打工，往门口一站，拍照的人就排起队。',
+      spec: { key: 'otaku', mult: 1.3, name: '二次元引力', desc: '当班时店里多出二次元客流（×1.3）' } },
+    { id: 'st_daliu', name: '大刘', role: '社区团长', skill: 2, speed: 13.5, acc: 0.86, wage: 34, hire: 240, reqRep: 1.9,
+      desc: '管着三个街坊群，谁家要什么都清楚，嗓门大、人缘更好。',
+      spec: { key: 'elder', mult: 1.3, name: '街坊人脉', desc: '当班时街坊长辈客流 ×1.3' } },
+    { id: 'st_vivi', name: 'Vivi', role: '探店博主', skill: 2, speed: 13.0, acc: 0.90, wage: 44, hire: 380, reqRep: 2.6,
+      desc: '随手一拍就是封面图。她来过的小店，第二天总有人举着手机找来。',
+      spec: { key: 'visitor', mult: 1.3, name: '种草体质', desc: '当班时游客客流 ×1.3' } },
+    { id: 'st_along', name: '阿龙', role: '夜班保安', skill: 1, speed: 14.5, acc: 0.84, wage: 26, hire: 160, reqRep: 1.4,
+      desc: '下了夜班来打零工，跟整条街的夜猫子都熟。',
+      spec: { key: 'nightowl', mult: 1.4, name: '夜猫子磁场', desc: '当班时夜猫子客流 ×1.4' } }
+  ]);
+})();

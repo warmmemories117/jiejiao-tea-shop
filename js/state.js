@@ -88,18 +88,52 @@
   };
 
   // 客群权重（含节日加权）
+  // 当班员工的「特长」加成（如可馨怡的二次元引力）
+  G.specMult = function (store) {
+    var m = {};
+    try {
+      if (!window.S) return m;
+      var idx = window.S.stores.indexOf(store);
+      Object.keys(window.S.staff).forEach(function (id) {
+        var x = window.S.staff[id]; if (x.store !== idx) return;
+        var c = D.STAFF_MAP[id]; if (!c || !c.spec) return;
+        var k = c.spec.key; m[k] = (m[k] || 1) * c.spec.mult;
+      });
+    } catch (e) {}
+    return m;
+  };
+  // 今日活动（只对今天驻店的这家店生效）
+  G.actOf = function (store) {
+    try {
+      var s = window.S; if (!s || !s.todayAct) return null;
+      if (s.stores.indexOf(store) !== s.active) return null;
+      return D.ACT_MAP[s.todayAct] || null;
+    } catch (e) { return null; }
+  };
   G.mixFor = function (store, fest) {
     var loc = D.LOC_MAP[store.locId];
     var w = {}, sum = 0;
     var fair = G.isFairDay();
+    var sp = G.specMult(store), act = G.actOf(store);
     D.ARCH_IDS.forEach(function (a) {
       var v = loc.weights[a] || 0;
+      if (a === 'otaku') v = 0;                           // 二次元：平时没有，靠「引力」或联动带进来
       if (fest && fest.mix && fest.mix[a]) v *= fest.mix[a];
       if (fair) { if (a === 'visitor') v *= 1.6; if (a === 'student') v *= 1.15; }
+      if (sp[a] && sp[a] !== 1) v *= sp[a];
+      if (act) {
+        if (act.elder && a === 'elder') v *= act.elder;
+        if (act.visitor && a === 'visitor') v *= act.visitor;
+        if (act.nightowl && a === 'nightowl') v *= act.nightowl;
+      }
       w[a] = v; sum += v;
     });
-    if (sum <= 0) { D.ARCH_IDS.forEach(function (a) { w[a] = 1 / 6; }); return w; }
-    D.ARCH_IDS.forEach(function (a) { w[a] = w[a] / sum; });
+    var ot = 0;
+    if (sp.otaku > 1) ot += 0.16 * sp.otaku;              // COS 店员当班
+    if (act && act.otaku) ot += act.otaku;                 // 联动 / 贴纸活动
+    if (ot > 0) { w.otaku = ot; sum += ot; }
+    if (sum <= 0) { D.ARCH_IDS.forEach(function (a) { w[a] = 1 / D.ARCH_IDS.length; }); return w; }
+    D.ARCH_IDS.forEach(function (a) { w[a] = (w[a] || 0) / sum; });
     return w;
   };
 
@@ -125,6 +159,12 @@
     if (arch === 'kid' && ['t_pudding', 't_mochi', 't_pearl', 't_sago', 't_taro'].indexOf(r.top) >= 0) a += 0.3;
     if (arch === 'nightowl' && ['t_cheese', 't_konjac', 't_pearl', 't_pudding'].indexOf(r.top) >= 0) a += 0.2;
     if (arch === 'visitor' && ['t_jelly', 't_sakura', 't_berry', 't_chestnut', 't_pear', 't_pearl', 't_milkfoam'].indexOf(r.top) >= 0) a += 0.25;
+    if (arch === 'otaku') {
+      if (s === 's50' || s === 's70') a += 0.25;
+      if (['t_milkfoam', 't_cheese', 't_mochi', 't_pudding', 't_sakura', 't_taro'].indexOf(r.top) >= 0) a += 0.3;
+      if (['b_matcha', 'b_peach', 'b_osmanthus', 'b_coldbrew'].indexOf(r.base) >= 0) a += 0.25;
+      if (r.season) a += 0.2;
+    }
     if (D.TOP_MAP[r.top].season) a += 0.2;
     return G.clamp(a, 0.25, 1.5);
   };
@@ -198,6 +238,7 @@
     var d = loc.baseFlow * w.flow * s.flow * (f ? f.flow : 1) * G.repFactor() * (1 + de.flow) * G.lvFlow(store) * pf;
     if (S.compDays > 0) d *= 0.85;
     if (G.isFairDay()) d *= 1.35;
+    var act = G.actOf(store); if (act && act.flow) d *= act.flow;
     return d;
   };
   G.forecast = function (store) {
@@ -349,6 +390,7 @@
       mainCh: 0, townCh: 0, customRecipes: [],
       teachQueue: [], mainQueue: [], storyQueue: [],
       compDays: 0, fairDay: 0,
+      todayAct: null,
       eventLog: [], todayEvent: null,
       log: []
     };
