@@ -223,7 +223,7 @@ window.SFX = (function () {
   }
 
   // ---------- 场景音乐（极简版）：单一音源状态机 ----------
-  //   title/prep → <audio> 流式播放 music/title.mp3《晨光茶铺》（系统直接播，不接 AudioContext）
+  //   title/prep → <audio> 流式播放 music/title.mp3《清晨茶铺》（系统直接播，不接 AudioContext）
   //   其它场景    → 合成曲（《甲論乙駁》/五声音阶）
   //   「谁在放」只由这里决定：放 MP3 就先停合成曲；放合成曲就暂停 MP3。绝不两个同时响。
   var MP_FILES = {

@@ -2,8 +2,8 @@
 
   场景              文件名（任选 .mp3 或 .m4a）
   --------------------------------------------------
-  标题页            title.mp3           （已内置《晨光茶铺》）
-  营业前            prep.mp3           （暂时用 title.mp3《晨光茶铺》，没有 prep.mp3 时自动接上）
+  标题页            title.mp3           （已内置《清晨茶铺》）
+  营业前            prep.mp3           （暂时用 title.mp3《清晨茶铺》，没有 prep.mp3 时自动接上）
   营业中·日常       service.mp3
   营业中·节日/茶会  service_fest.mp3   （没有则用 service.mp3）
   营业中·雨天/冷清  service_rain.mp3   （没有则用 service.mp3）
