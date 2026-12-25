@@ -1951,23 +1951,33 @@ window.IC = (function () {
     var s = size || 44;
     var id = 'av' + (++uid);
 
-    /* —— 头发（后层 + 前层） —— */
+    /* —— 头发：统一发际线基准（脸椭圆 cx32 cy29 rx13.8 ry14.6）+ 六种发型 —— */
+    // 发帽外轮廓：从左鬓越过发顶到右鬓（所有发型共用）
+    var CAP = 'M17.9,31.4 C16.6,19.8 23.2,12.2 32,12.2 C40.8,12.2 47.4,19.8 46.1,31.4';
     var back = '', front = '';
     if (style === 0) {
-      front = '<path d="M18.4,29.2 Q17.8,14.4 32,13.8 Q46.2,14.4 45.6,29.2 Q43.8,21.2 37.6,20.2 Q32,19.2 26.4,20.2 Q20.2,21.2 18.4,29.2 Z" fill="' + hair + '"/>';
+      // 利落短发 · 碎刘海
+      front = '<path d="' + CAP + ' C45.6,27.2 44.8,24.6 43.2,22.8 C41.2,24.3 38.6,24.5 36.4,23.1 C34.4,24.5 31.6,24.5 29.4,23.1 C27.2,24.3 24.6,24.2 22.4,22.8 C20.6,24.4 19.2,27 17.9,31.4 Z" fill="' + hair + '"/>';
     } else if (style === 1) {
-      back = '<path d="M16.8,33 Q15,13.2 32,13.2 Q49,13.2 47.2,33 L46.2,42.4 Q44.6,44.4 43,42.4 L42.6,27.6 Q32,23 21.4,27.6 L21,42.4 Q19.4,44.4 17.8,42.4 Z" fill="' + hair + '"/>';
-      front = '<path d="M21.4,27.6 Q26,20.6 32,20.2 Q38,20.6 42.6,27.6 Q36,24.4 32,24.4 Q28,24.4 21.4,27.6 Z" fill="' + shade(hair, -0.1) + '"/>';
+      // 齐刘海短发（bob）
+      back = '<path d="M15.8,33 C14.4,20 22.6,11.8 32,11.8 C41.4,11.8 49.6,20 48.2,33 L48.4,42.6 C47.6,45.6 43.8,45.8 42.6,43.2 L43.2,27.6 C40,25.2 36,24.4 32,24.4 C28,24.4 24,25.2 20.8,27.6 L21.4,43.2 C20.2,45.8 16.4,45.6 15.6,42.6 Z" fill="' + hair + '"/>';
+      front = '<path d="' + CAP + ' L45.6,25.4 C42.6,22.8 37.6,21.8 32,21.8 C26.4,21.8 21.4,22.8 18.4,25.4 Z" fill="' + hair + '"/>';
     } else if (style === 2) {
-      back = '<path d="M15.4,36 Q12.6,12.6 32,12.6 Q51.4,12.6 48.6,36 L49.4,52 Q44,55 40.6,50.4 L41,26.6 Q32,22.2 23,26.6 L23.4,50.4 Q20,55 14.6,52 Z" fill="' + hair + '"/>';
+      // 长发 · 中分
+      back = '<path d="M14.4,36 C12.4,19.4 22.4,11.4 32,11.4 C41.6,11.4 51.6,19.4 49.6,36 L51,50.4 C49.6,55 45.4,54.6 43.4,50 L43.2,28 C39.6,24.8 36.2,24 32,24 C27.8,24 24.4,24.8 20.8,28 L20.6,50 C18.6,54.6 14.4,55 13,50.4 Z" fill="' + hair + '"/>';
+      front = '<path d="' + CAP + ' C45.8,27.6 44.6,23.8 42,21.4 C39.4,23 36.6,22.2 34.4,19.8 C33.6,18.6 32.8,17.8 32,17.4 C31.2,17.8 30.4,18.6 29.6,19.8 C27.4,22.2 24.6,23 22,21.4 C19.4,23.8 18.1,27.6 17.9,31.4 Z" fill="' + hair + '"/>';
     } else if (style === 3) {
-      back = '<circle cx="32" cy="11.4" r="6.6" fill="' + hair + '"/><path d="M25.4,10.2 Q32,6.4 38.6,10.2" fill="none" stroke="' + hairL + '" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>';
-      front = '<path d="M18.6,27.4 Q18.6,14 32,13.6 Q45.4,14 45.4,27.4 Q42.8,20.4 32,20.2 Q21.2,20.4 18.6,27.4 Z" fill="' + hair + '"/>';
+      // 发髻（丸子头）
+      back = '<circle cx="32" cy="10.4" r="6.4" fill="' + hair + '"/><path d="M25.2,9.6 Q32,5.6 38.8,9.6" fill="none" stroke="' + hairL + '" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>';
+      front = '<path d="' + CAP + ' C45.4,27.8 43.8,23.6 40.6,21.6 C37,20.6 34,20 32,19.4 C30,20 27,20.6 23.4,21.6 C20.2,23.6 18.6,27.8 17.9,31.4 Z" fill="' + hair + '"/>';
     } else if (style === 4) {
-      back = '<circle cx="17.6" cy="20" r="5.6" fill="' + hair + '"/><circle cx="46.4" cy="20" r="5.6" fill="' + hair + '"/><path d="M18.6,26.4 Q18.6,13.6 32,13.2 Q45.4,13.6 45.4,26.4 Q42.4,20.2 32,20 Q21.6,20.2 18.6,26.4 Z" fill="' + hair + '"/>';
+      // 双马尾
+      back = '<ellipse cx="15.2" cy="31.4" rx="4.8" ry="7.6" fill="' + hair + '"/><ellipse cx="48.8" cy="31.4" rx="4.8" ry="7.6" fill="' + hair + '"/><circle cx="17.6" cy="23.6" r="2" fill="' + hairL + '"/><circle cx="46.4" cy="23.6" r="2" fill="' + hairL + '"/>';
+      front = '<path d="' + CAP + ' L45.8,26 C43,23.4 38,22.4 32,22.4 C26,22.4 21,23.4 18.2,26 Z" fill="' + hair + '"/>';
     } else {
-      back = '<path d="M46.4,40.4 Q50,32 48.2,20.6 Q46.6,14 38,13.6 L32,13.4 L27.4,14.6 Q22.4,16.4 20.8,20.6 Q19.4,27.2 19.6,33.4 L22,33.4 Q22.8,26.4 25.6,22.4 Q30.6,24.6 36.4,22.6 Q41,26 42.2,33.6 Z" fill="' + hair + '"/>';
-      front = '<path d="M24.4,22.4 Q29.4,16.4 37,17.6 Q41.6,18.6 43.4,22.6 Q38,20 32.4,20.6 Q28.4,21.2 24.4,22.4 Z" fill="' + shade(hair, -0.08) + '"/>';
+      // 侧分短发 · 斜刘海
+      back = '<path d="M16.6,33 C15.4,20.4 23,12.2 32,12.2 C41,12.2 48.6,20.4 47.4,33 L47,39.4 C45.6,41.4 43,41 42.6,38.6 L43.2,27 C39.6,24.8 35.8,24 32,24 C28.2,24 24.4,24.8 20.8,27 L21.4,38.6 C21,41 18.4,41.4 17,39.4 Z" fill="' + hair + '"/>';
+      front = '<path d="' + CAP + ' C45.6,29 44.4,25 42.2,22.8 C38.4,24.6 33.4,24.4 29.6,22 C26,20.4 22.4,21.6 20.4,24.4 C19.2,26.2 18.4,28.8 17.9,31.4 Z" fill="' + hair + '"/>';
     }
     /* 发丝高光 */
     var shine = '<path d="M22.6,18.4 Q26.6,15.4 32.4,15.2" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".26"/>';
@@ -1977,8 +1987,8 @@ window.IC = (function () {
     var eyes = '<ellipse cx="26.4" cy="30.2" rx="' + (eyeR + 0.2) + '" ry="' + (eyeR + 0.2) + '" fill="#3B352B"/>' +
       '<ellipse cx="37.6" cy="30.2" rx="' + (eyeR + 0.2) + '" ry="' + (eyeR + 0.2) + '" fill="#3B352B"/>' +
       '<circle cx="27.1" cy="29.4" r=".78" fill="#FFFFFF"/><circle cx="38.3" cy="29.4" r=".78" fill="#FFFFFF"/>';
-    var brows = '<path d="M23.2,25.4 Q26.2,24 29.4,25.2" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>' +
-      '<path d="M34.6,25.2 Q37.8,24 40.8,25.4" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>';
+    var brows = '<path d="M23.2,25.8 Q26.2,24.4 29.4,25.6" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M34.6,25.6 Q37.8,24.4 40.8,25.8" fill="none" stroke="' + shade(hair, -0.1) + '" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>';
     var blush = '<ellipse cx="22.6" cy="34" rx="3" ry="1.8" fill="#E8927F" opacity=".3"/><ellipse cx="41.4" cy="34" rx="3" ry="1.8" fill="#E8927F" opacity=".3"/>';
     var nose = '<path d="M31.5,32.6 q.5,.7 1.1,.1" fill="none" stroke="' + skinD + '" stroke-width="1.15" stroke-linecap="round"/>';
     var mouth = '<path d="M28.6,36.2 Q32,39.4 35.4,36.2" fill="none" stroke="#8A5A4A" stroke-width="1.7" stroke-linecap="round"/>';
@@ -3323,9 +3333,12 @@ window.GAME = (function () {
   function S() { return window.S; }
   var REG_ARCH = { reg_po: 'elder', reg_xiaoman: 'student', reg_ali: 'office', reg_chen: 'elder', reg_doudou: 'kid', reg_zhou: 'nightowl', reg_gu: 'elder', reg_zhe: 'office', reg_jiang: 'office', reg_he: 'visitor' };
   var ARCH_LOOK = {
-    student: { bg: '#E2EDD3', cloth: '#7FA05A' }, office: { bg: '#DCE4EE', cloth: '#5B7DB1' },
-    elder: { bg: '#EEE4D0', cloth: '#B08D57' }, kid: { bg: '#F7E3E8', cloth: '#E8A0B4' },
-    nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8' }, visitor: { bg: '#F5E4D2', cloth: '#D98E5A' }
+    student: { bg: '#E2EDD3', cloth: '#7FA05A', accs: ['clip', 'none', 'headphone'] },
+    office: { bg: '#DCE4EE', cloth: '#5B7DB1', accs: ['glasses', 'none', 'phone'] },
+    elder: { bg: '#EEE4D0', cloth: '#B08D57', accs: ['glasses', 'none', 'scarf'] },
+    kid: { bg: '#F7E3E8', cloth: '#E8A0B4', accs: ['cap', 'none', 'clip'] },
+    nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8', accs: ['headphone', 'glasses', 'cap'] },
+    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] }
   };
   var TASK_REP = 0.025;
   var QUALITY = {
@@ -3576,7 +3589,7 @@ window.GAME = (function () {
     return {
       uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: G.priceOf(store, recipeId),
       state: 'wait', arriveAt: 0, joinedAt: null, uidKey: 'c' + uid, ice: ice, dbl: dbl,
-      look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed }
+      look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed, acc: look.accs[seed % look.accs.length] }
     };
   }
   function pickIce(arch) {
@@ -4348,7 +4361,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.7</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v3.8</p>' +
       '</div>';
   }
   UI.continueGame = function () {

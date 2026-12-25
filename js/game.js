@@ -7,9 +7,12 @@ window.GAME = (function () {
   function S() { return window.S; }
   var REG_ARCH = { reg_po: 'elder', reg_xiaoman: 'student', reg_ali: 'office', reg_chen: 'elder', reg_doudou: 'kid', reg_zhou: 'nightowl', reg_gu: 'elder', reg_zhe: 'office', reg_jiang: 'office', reg_he: 'visitor' };
   var ARCH_LOOK = {
-    student: { bg: '#E2EDD3', cloth: '#7FA05A' }, office: { bg: '#DCE4EE', cloth: '#5B7DB1' },
-    elder: { bg: '#EEE4D0', cloth: '#B08D57' }, kid: { bg: '#F7E3E8', cloth: '#E8A0B4' },
-    nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8' }, visitor: { bg: '#F5E4D2', cloth: '#D98E5A' }
+    student: { bg: '#E2EDD3', cloth: '#7FA05A', accs: ['clip', 'none', 'headphone'] },
+    office: { bg: '#DCE4EE', cloth: '#5B7DB1', accs: ['glasses', 'none', 'phone'] },
+    elder: { bg: '#EEE4D0', cloth: '#B08D57', accs: ['glasses', 'none', 'scarf'] },
+    kid: { bg: '#F7E3E8', cloth: '#E8A0B4', accs: ['cap', 'none', 'clip'] },
+    nightowl: { bg: '#E3DEF0', cloth: '#7B6BA8', accs: ['headphone', 'glasses', 'cap'] },
+    visitor: { bg: '#F5E4D2', cloth: '#D98E5A', accs: ['phone', 'none', 'cap'] }
   };
   var TASK_REP = 0.025;
   var QUALITY = {
@@ -260,7 +263,7 @@ window.GAME = (function () {
     return {
       uid: uid, arch: arch, regular: reg ? reg.id : null, recipe: recipeId, patience: pat, price: G.priceOf(store, recipeId),
       state: 'wait', arriveAt: 0, joinedAt: null, uidKey: 'c' + uid, ice: ice, dbl: dbl,
-      look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed }
+      look: reg ? reg.look : { bg: look.bg, cloth: look.cloth, seed: seed, acc: look.accs[seed % look.accs.length] }
     };
   }
   function pickIce(arch) {
