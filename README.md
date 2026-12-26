@@ -1,4 +1,4 @@
-# 街角茶饮铺 v4.0.1
+# 街角茶饮铺 v4.1
 
 现代新中式街角茶饮铺模拟经营游戏：白天实时手作出杯，打烊算账进货，靠配方、定价、装修、员工、熟客与一条老街的故事，把一间小店做成一条街的招牌。
 
@@ -63,7 +63,7 @@ tea-shop/
 │   ├── build_song.js.py    把 MIDI 转成 js/song.js（音符表）
 │   ├── build_doc.js        生成说明文档（数据表自动生成）
 │   ├── build_doc_html.py   md → 带样式 HTML
-│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v4.0.1.zip）
+│   └── build_package.py    打包发人用的 zip（dist/jiejiao-tea-shop-v4.1.zip）
 └── README.md
 ```
 

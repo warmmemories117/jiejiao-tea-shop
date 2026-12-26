@@ -1054,3 +1054,7 @@ body { -webkit-font-smoothing: auto; }
 .fc-traits { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 2px; }
 .fc-traits span { font-size: 10.5px; color: #7A5A1E; background: #FBF1DC; border: 1px solid #E6D5AE; border-radius: 99px; padding: 1px 7px; }
 @media (min-width: 760px) { .fc-traits span { font-size: 12px; } }
+
+/* ================= v4.1：订单区域（客人卡片）自动换行，放不下就停 ================= */
+.queue { flex: 1 1 auto; min-height: 0; height: auto; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; align-content: flex-start; row-gap: 7px; overflow: hidden; }
+.scene-floor { flex: none; }

@@ -44,9 +44,41 @@
       '</div>';
     sv._sig = null; sv._activeShown = null; sv._builderSig = null;
     UI.syncBuilder();
+    sv.qCap = UI.measureQueueCap(); sv.qCapT = 0;
     UI.serviceSync();
     UI.startServiceLoop();
   }
+  // 「订单区域」能放几张客人卡：按区域宽高 ÷ 卡片尺寸算（放不下就换行，行数满了就不再进人）
+  UI.measureQueueCap = function () {
+    var q = document.getElementById('queue'); if (!q) return 6;
+    var cs = getComputedStyle(q);
+    var gap = parseFloat(cs.rowGap) || parseFloat(cs.gap) || 7;
+    var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var availW = q.clientWidth - padX, availH = q.clientHeight - padY;
+    var c0 = q.querySelector('.cust'), cw, ch;
+    if (c0) { cw = c0.offsetWidth; ch = c0.offsetHeight; }
+    else {
+      // 没有卡片时，拿一张「真实点单」的卡片当探针量（要在文档流里才量得到 flex-basis 的宽度）
+      try {
+        var svv = window.SV, stx = S().stores[svv.storeIdx];
+        var sample = svv.orders[svv.next] || svv.orders[0];
+        if (sample) {
+          var holder = document.createElement('div');
+          holder.innerHTML = custHTML(sample, stx, false);
+          var probe = holder.firstChild;
+          probe.style.visibility = 'hidden'; probe.style.pointerEvents = 'none';
+          q.appendChild(probe);
+          cw = probe.offsetWidth; ch = probe.offsetHeight;
+          q.removeChild(probe);
+        }
+      } catch (e) {}
+    }
+    if (!cw || !ch) return 6;
+    var cols = Math.max(1, Math.floor((availW + gap) / (cw + gap)));
+    var rows = Math.max(1, Math.floor((availH + gap) / (ch + gap)));
+    return Math.max(1, cols * rows);
+  };
   window.__renderService = renderService;
 
   UI.startServiceLoop = function () {
@@ -74,26 +106,25 @@
     return sv.queue.map(function (c) { return c.uidKey + (makeable(store, c.recipe) ? '' : 'x'); }).join(',') + '|' + sv.activeUid;
   }
 
+  function custHTML(c, store, active) {
+    var r = D.RECIPE_MAP[c.recipe], a = D.ARCHS[c.arch];
+    var ok = makeable(store, c.recipe);
+    var nm = c.regular ? D.REG_MAP[c.regular].name : a.name;
+    var parts = D.BASE_MAP[r.base].name + '·' + D.TOP_MAP[r.top].name + (c.dbl ? '<b class="x2">×2</b>' : '') + '·' + D.SUGAR_MAP[r.sugar].name + (c.ice ? '·' + D.ICE_MAP[c.ice].name : '');
+    return '<div class="cust' + (active ? ' active' : '') + (c.regular ? ' reg' : '') + (ok ? '' : ' soldout') + '" data-uid="' + c.uidKey + '" onclick="UI.tapCustomer(\'' + c.uidKey + '\')">' +
+      '<div class="bubble">' +
+        '<div class="bub-name">' + esc(r.name) + (c.regular ? ' <em>熟客</em>' : '') + '</div>' +
+        '<div class="bub-parts">' + parts + '</div>' +
+        (ok ? '<div class="bub-price">¥' + G.fmt(c.price) + '</div>' : '<div class="bub-sold">售罄 · 点我致歉</div>') +
+      '</div>' +
+      '<div class="ava">' + IC.avatarSVG(c.look, 46) + '</div>' +
+      '<div class="pat"><i></i></div>' +
+      '<div class="cname">' + esc(nm) + '</div>' +
+      '</div>';
+  }
   function queueHTML(store) {
-    var sv = SV();
-    var out = '';
-    sv.queue.forEach(function (c) {
-      var r = D.RECIPE_MAP[c.recipe], a = D.ARCHS[c.arch];
-      var ok = makeable(store, c.recipe);
-      var active = sv.activeUid === c.uidKey;
-      var nm = c.regular ? D.REG_MAP[c.regular].name : a.name;
-      var parts = D.BASE_MAP[r.base].name + '·' + D.TOP_MAP[r.top].name + (c.dbl ? '<b class="x2">×2</b>' : '') + '·' + D.SUGAR_MAP[r.sugar].name + (c.ice ? '·' + D.ICE_MAP[c.ice].name : '');
-      out += '<div class="cust' + (active ? ' active' : '') + (c.regular ? ' reg' : '') + (ok ? '' : ' soldout') + '" data-uid="' + c.uidKey + '" onclick="UI.tapCustomer(\'' + c.uidKey + '\')">' +
-        '<div class="bubble">' +
-          '<div class="bub-name">' + esc(r.name) + (c.regular ? ' <em>熟客</em>' : '') + '</div>' +
-          '<div class="bub-parts">' + parts + '</div>' +
-          (ok ? '<div class="bub-price">¥' + G.fmt(c.price) + '</div>' : '<div class="bub-sold">售罄 · 点我致歉</div>') +
-        '</div>' +
-        '<div class="ava">' + IC.avatarSVG(c.look, 46) + '</div>' +
-        '<div class="pat"><i></i></div>' +
-        '<div class="cname">' + esc(nm) + '</div>' +
-        '</div>';
-    });
+    var sv = SV(), out = '';
+    sv.queue.forEach(function (c) { out += custHTML(c, store, sv.activeUid === c.uidKey); });
     return out;
   }
 
@@ -152,6 +183,8 @@
         sb.innerHTML = h;
       }
     }
+    // 订单区容量（每秒重算，窗口/布局变了也能跟上）
+    if (!sv.qCap || sv.t - (sv.qCapT || 0) > 1) { sv.qCap = UI.measureQueueCap(); sv.qCapT = sv.t; }
     // HUD 数字 / 连击
     var mEl = $('#svMoney'); if (mEl) mEl.textContent = '¥' + G.fmt(s.money);
     var cEl = $('#svCombo');

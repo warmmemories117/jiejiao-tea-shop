@@ -120,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.0.1</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.1</p>' +
       '</div>';
   }
   UI.continueGame = function () {

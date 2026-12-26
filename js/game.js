@@ -330,7 +330,7 @@ window.GAME = (function () {
 
     // 到场
     while (SV.next < SV.orders.length && SV.orders[SV.next].arriveAt <= SV.t) {
-      if (SV.queue.length >= 6) break;
+      if (SV.queue.length >= (SV.qCap || 6)) break;   // 订单区域放不下：先不让新客人进来，等空出位置
       var o = SV.orders[SV.next++];
       o.joinedAt = SV.t;
       SV.queue.push(o);
