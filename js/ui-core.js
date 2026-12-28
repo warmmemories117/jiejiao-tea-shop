@@ -583,16 +583,18 @@ window.UI = {
   };
 
   // 漫画分镜弹窗（v5.0）：剧情都走这里
+  UI.showComic = function (opt) {
+    opt = opt || {};
+    if (window.COMIC && COMIC.pageHTML) { UI.openModal('<div class="comic-modal">' + COMIC.pageHTML(opt) + '</div>'); return; }
+    UI.openModal('<p class="story-text">' + esc(opt.text || '') + '</p><div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>');
+  };
+
   UI.showStory = function (regId, ch) {
     var reg = D.REG_MAP[regId]; if (!reg) return;
     var c = reg.chapters[ch - 1]; if (!c) return;
     UI.sfx('story');
-    UI.openModal('<div class="story-modal">' +
-      '<div class="story-top">' + IC.avatarSVG(reg.look, 58) + '<div><h3>' + esc(reg.name) + ' · 第' + ch + '段</h3><div class="story-title">' + esc(c.title) + '</div><div class="muted small">' + esc(reg.role) + '</div></div></div>' +
-      '<p class="story-text">' + esc(c.text) + '</p>' +
-      '<div class="story-prog">' + '●'.repeat(ch) + '○'.repeat(4 - ch) + '　熟客故事 ' + ch + '/4</div>' +
-      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>' +
-      '</div>');
+    UI.showComic({ kind: 'reg', look: reg.look, text: c.text, sayWho: reg.name,
+      kicker: reg.name + ' · 第 ' + ch + ' 段', title: c.title, sub: '熟客故事 ' + ch + '/4', btn: '我知道了' });
   };
 
   // ---------- 主线 / 周伯课程 / 街坊事件 弹窗 ----------
@@ -600,32 +602,24 @@ window.UI = {
     if (kind === 'letter') {
       var ch = D.STORY_MAIN[idx]; if (!ch) return;
       UI.sfx('letter');
-      UI.openModal('<div class="letter-paper"><div class="letter-head">✉️ 外婆的信 · 第 ' + (idx + 1) + ' 封</div><h3>' + esc(ch.title) + '</h3>' +
-        '<p class="letter-text">' + esc(ch.text) + '</p><div class="letter-sign">—— 外婆</div>' +
-        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
+      UI.showComic({ kind: 'letter', text: ch.text, kicker: '✉️ 外婆的信 · 第 ' + (idx + 1) + ' 封', title: ch.title, btn: '我知道了' });
     } else if (kind === 'town') {
       var t = D.STORY_TOWN[idx]; if (!t) return;
       UI.sfx('letter');
-      UI.openModal('<div class="news-paper"><div class="news-head">' + (t.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(t.title) + '</h3>' +
-        '<p class="letter-text">' + esc(t.text) + '</p>' +
-        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
+      UI.showComic({ kind: 'town', text: t.text, kicker: (t.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则', title: t.title, btn: '我知道了' });
     } else if (kind === 'side') {
       var sd = (D.SIDE || [])[idx]; if (!sd) return;
       UI.sfx('story');
-      UI.openModal('<div class="news-paper"><div class="news-head">' + (sd.icon || '🎀') + ' ' + esc(sd.kicker || '街坊新事') + ' · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(sd.title) + '</h3>' +
-        '<p class="letter-text">' + esc(sd.text) + '</p>' +
-        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
+      UI.showComic({ kind: 'side', look: sd.look, text: sd.text, sayWho: sd.who,
+        kicker: (sd.icon || '🎀') + ' ' + (sd.kicker || '街坊新事') + ' · 第 ' + (idx + 1) + ' 则', title: sd.title, btn: '我知道了' });
     }
   };
 
   UI.showBio = function (staffId) {
     var c = D.STAFF_MAP[staffId]; if (!c || !c.bio) return;
     UI.sfx('story');
-    UI.openModal('<div class="story-modal">' +
-      '<div class="story-top">' + IC.avatarSVG(UI.staffLook(staffId), 58) + '<div><h3>' + esc(c.name) + ' · 小传</h3><div class="story-title">' + esc(c.role) + (c.spec ? ' · ' + esc(c.spec.name) : '') + '</div><div class="muted small">' + (c.spec ? esc(c.spec.desc) : '') + '</div></div></div>' +
-      '<p class="story-text">' + esc(c.bio) + '</p>' +
-      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>' +
-      '</div>');
+    UI.showComic({ kind: 'bio', look: UI.staffLook(staffId), text: c.bio, sayWho: c.name,
+      kicker: c.role + ' · 小传', title: c.name, sub: (c.spec ? '✦ ' + c.spec.name + ' · ' + c.spec.desc : ''), btn: '我知道了' });
   };
 
   UI.showLesson = function (id) {
