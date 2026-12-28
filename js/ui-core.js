@@ -110,7 +110,7 @@ window.UI = {
     if (saved) UI.pendingSave = saved;
     var el = $('#screen');
     el.innerHTML = '<div class="title-screen">' +
-      '<div class="title-illu">' + IC.shopSVG() + '</div>' +
+      '<div class="title-illu"><img class="title-illust" src="' + (window.EMBED_TITLE_IMG || 'img/title-shop.webp') + '" alt="一叶茶铺的店面：绿白条纹遮阳篷下吊着「营业中」木牌，门口坐着一只橘白猫" decoding="async"></div>' +
       '<h1 class="title-logo">街角茶饮铺</h1>' +
       '<p class="title-sub">白天出杯 · 打烊算账 · 把一间小店做成一条街的招牌</p>' +
       (saved ? '<div class="title-save">📁 第 ' + saved.day + ' 天 · ¥' + G.fmt(saved.money) + ' · ' + saved.rep.toFixed(1) + '★ · ' + esc(saved.name) + '</div>' : '') +
@@ -120,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v5.0</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v5.1</p>' +
       '</div>';
   }
   UI.continueGame = function () {

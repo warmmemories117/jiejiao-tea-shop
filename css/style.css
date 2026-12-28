@@ -81,6 +81,11 @@ button { font-family: inherit; cursor: pointer; }
 /* ---------- 标题页 ---------- */
 .title-screen { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 18px calc(30px + env(safe-area-inset-bottom)); }
 .title-illu { width: 100%; max-width: 350px; }
+/* v5.1：标题页改为位图插画（1024² 方图）——限高、居中、白底以 multiply 融进米色纸面 */
+.title-illu img { display: block; width: auto; height: auto; max-width: 100%; max-height: 44dvh; margin: 0 auto;
+  mix-blend-mode: multiply; -webkit-mix-blend-mode: multiply; }
+@media (min-width: 760px) { .title-illu img { max-height: 64dvh; } }
+@media (max-width: 360px) { .title-illu img { max-height: 36dvh; } }
 .shop-illust { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 12px rgba(80, 64, 32, .12)); }
 .title-logo { font-family: "Songti SC", "STSong", serif; font-size: 36px; letter-spacing: 7px; color: var(--matcha-d); margin: 10px 0 4px; font-weight: 900; }
 .title-sub { color: var(--muted); font-size: 13px; letter-spacing: 1px; margin: 0; }
