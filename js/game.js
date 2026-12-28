@@ -668,6 +668,16 @@ window.GAME = (function () {
         out.push({ kind: 'town', idx: s.townCh - 1, id: t.id, title: t.title, icon: t.icon || '📰' });
       }
     }
+    if (D.SIDE && s.sideCh < D.SIDE.length) {
+      var sd = D.SIDE[s.sideCh];
+      var ok3 = false; try { ok3 = sd.check(s); } catch (e) { ok3 = false; }
+      if (ok3) {
+        s.sideCh++;
+        if (sd.reward && sd.reward.money) s.money = G.r1(s.money + sd.reward.money);
+        if (sd.rep) s.rep = r3(s.rep + sd.rep);
+        out.push({ kind: 'side', idx: s.sideCh - 1, id: sd.id, title: sd.title, icon: sd.icon || '🎀' });
+      }
+    }
     out.forEach(function (x) { if (s.mainQueue.indexOf(x) < 0) s.mainQueue.push(x); });
     return out;
   };

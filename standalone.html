@@ -1068,6 +1068,29 @@ body { -webkit-font-smoothing: auto; }
 .queue { flex: 1 1 auto; min-height: 0; height: auto; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; align-content: flex-start; row-gap: 7px; overflow: hidden; }
 .scene-floor { flex: none; }
 
+/* ================= v5.0 漫画分镜（3:4 竖版 · 水墨淡彩） ================= */
+.cm-wrap { max-width: 340px; margin: 0 auto; }
+.cm-head { text-align: center; margin-bottom: 10px; }
+.cm-kicker { font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+.cm-title { font-size: 20px; font-weight: 800; font-family: "Songti SC", "STSong", serif; letter-spacing: 1px; margin-top: 2px; }
+.cm-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.cm-panels { display: flex; flex-direction: column; gap: 10px; max-height: 62dvh; overflow-y: auto; padding: 2px 2px 4px; }
+.cm-panel { position: relative; flex: none; aspect-ratio: 3 / 4; border: 2.5px solid #3F382C; border-radius: 8px; overflow: hidden; background: #FBF4E4; box-shadow: 3px 3px 0 rgba(63, 56, 44, .16); }
+.cm-art, .cm-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cm-cap { position: absolute; left: 7px; right: 7px; bottom: 7px; background: rgba(255, 252, 242, .94); border: 1.6px solid #3F382C; border-radius: 4px; padding: 5px 8px; font-size: 13px; line-height: 1.5; color: #3B352B; white-space: pre-line; }
+.cm-bubble { position: absolute; left: 8px; top: 10px; max-width: 76%; background: #FFFDF6; border: 2px solid #3F382C; border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.45; color: #3B352B; box-shadow: 2px 2px 0 rgba(63, 56, 44, .14); }
+.cm-bubble + .cm-bubble { top: 62px; }
+.cm-bubble b { color: #7A5A1E; font-weight: 700; margin-right: 2px; }
+.cm-bubble::after { content: ''; position: absolute; left: 22px; bottom: -9px; width: 12px; height: 12px; background: #FFFDF6; border-right: 2px solid #3F382C; border-bottom: 2px solid #3F382C; transform: rotate(45deg); }
+.cm-no { position: absolute; right: 7px; top: 7px; width: 22px; height: 22px; border-radius: 50%; background: #3F382C; color: #FFF6E6; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.cm-foot { text-align: center; margin-top: 12px; }
+.cm-foot .btn { min-width: 140px; }
+@media (min-width: 760px) {
+  .cm-wrap { max-width: 380px; }
+  .cm-cap, .cm-bubble { font-size: 14.5px; }
+  .cm-title { font-size: 22px; }
+}
+
 </style>
 </head>
 <body>
@@ -1914,6 +1937,70 @@ D.STORY_TOWN = [
 (function () {
   var B = { st_afu: 0.15, st_rong: 0.20, st_mo: 0.10 };
   D.STAFF.forEach(function (c) { if (B[c.id]) c.leadBonus = B[c.id]; });
+})();
+
+/* ================================================================
+   v5.0 剧情完善：外婆在养老院线（m13–m16）· 老街收尾（t09–t10）
+   · 街角同好会（SIDE）· 终章 · 员工小传（bio）
+   ================================================================ */
+(function () {
+  // 外婆的样子（漫画分镜用）
+  D.GRANDMA_LOOK = { bg: '#F1E6D6', hair: '#E3DFD6', style: 3, acc: 'glasses', cloth: '#8A7F6E' };
+  D.ZHOU_LOOK = D.ZHOU_LOOK || { bg: '#E7E2D2', hair: '#D8D4CA', style: 0, acc: 'glasses', cloth: '#6E7C5A' };
+
+  D.STORY_MAIN.push(
+    { id: 'm13', title: '城南的地址', hint: '营业到第 120 天', reward: { money: 150 }, rep: 0.02,
+      text: '丫头：\n听说你一直往老宅的地址寄信。傻孩子，我早不在那儿住了。\n我在城南的松鹤养老院，三楼靠窗那间，院里有一棵比你还老的桂花树。\n别总托人送东西来。人和我说说话，比什么都强。\n——外婆',
+      check: function (s) { return s.day >= 120; } },
+    { id: 'm14', title: '带一杯热的', hint: '营业到第 140 天', reward: { money: 200 }, rep: 0.02,
+      text: '丫头：\n今天你带来的那杯茶，我喝了两口，就舍不得往下咽了。\n同屋的张阿婆问我，这是谁家做的。我说，是我孙女。\n她不信，说哪有这么年轻又会做茶的。我说，你尝尝就知道了。\n下回来，别带别的，带一杯热的就行。\n——外婆',
+      check: function (s) { return s.day >= 140; } },
+    { id: 'm15', title: '外婆回店', hint: '营业到第 160 天', reward: { money: 250 }, rep: 0.03,
+      text: '丫头：\n周伯推我回了趟老店。我坐在窗边那个老位置上，看了一下午。\n柜台高了，卷帘门新了。可我一抬头，槐树的影子还照在原来的地方。\n街坊一个接一个进来，都说，你家的茶，还是那个味。\n——外婆',
+      check: function (s) { return s.day >= 160; } },
+    { id: 'm16', title: '外婆的答案（终章）', hint: '营业到第 200 天', reward: { money: 500 }, rep: 0.05,
+      text: '丫头：\n你问我，守着这么一间小铺子，一辈子到底图什么。\n我年轻的时候也答不上来。现在坐在这窗边，我想明白了——\n不是图那几文茶钱。是图这条街上，有人路过的时候，会想起你。\n往后，这铺子是你的了。别辜负杯子，也别辜负人的时间。\n——外婆',
+      check: function (s) { return s.day >= 200; } }
+  );
+
+  D.STORY_TOWN.push(
+    { id: 't09', icon: '🧾', title: '千杯茶饮的最后一天', hint: '营业到第 45 天', reward: { money: 80 }, rep: 0.03,
+      text: '千杯茶饮的卷帘门落下来了。玻璃门里收拾得干干净净，柜台上压着一张便签：\n「这条街，还是你们的。隔壁街的铺子我盘下来了，那边没有老槐树。」\n落款是那位只在开业那天站过门口、后来买过一杯茶的片区经理。',
+      check: function (s) { return s.day >= 45; } },
+    { id: 't10', icon: '🌳', title: '老街的春天', hint: '营业到第 60 天', reward: { money: 120 }, rep: 0.04,
+      text: '修旧如旧的脚手架拆掉了。老槐树还在原来的地方，树下的石板路重新铺过，缝隙里嵌着一小块一小块新旧不一的名字。\n街坊说，那都是《老街志》里写过的人。\n阿蘅在门口插了第一枝春花。风一吹，整条街都是甜的。',
+      check: function (s) { return s.day >= 60; } }
+  );
+
+  // 街角同好会（二次元线）+ 终章
+  D.SIDE = [
+    { id: 'o01', icon: '🎀', kicker: '街角同好会', title: '两个气球跟着她进门', hint: '雇一位 COS 女孩来打工', reward: { money: 60 }, rep: 0.02,
+      look: { bg: '#EDE3F5', hair: '#B48FD4', style: 4, acc: 'clip', cloth: '#8E7CC3' }, who: '可馨怡',
+      text: '「请问……这里招人吗？」\n门口站着一个戴粉色假发的女孩，手里拎着两袋东西，身后还跟着两个气球。\n她叫可馨怡，是附近美院的。她说自己喜欢「变成别人」的感觉。\n从那天起，店里偶尔会多出几位举着相机的客人——他们说，是来看「今天店里是谁」。',
+      check: function (s) { return !!(s.staff && s.staff.st_kexinyi); } },
+    { id: 'o02', icon: '🎀', kicker: '街角同好会', title: '漫展那两天', hint: '雇可馨怡并营业到第 30 天', reward: { money: 90 }, rep: 0.02,
+      look: { bg: '#EDE3F5', hair: '#B48FD4', style: 4, acc: 'clip', cloth: '#8E7CC3' }, who: '可馨怡',
+      text: '漫展那两天，店里挂上了三角小旗，门口立着可馨怡亲手画的立牌。\n一群穿着角色服装的年轻人挤在吧台前，为了一杯名字都念不太顺的奶茶，排了半小时。\n「老板，明年还办吗？」\n你点了点头。',
+      check: function (s) { return !!(s.staff && s.staff.st_kexinyi) && s.day >= 30; } },
+    { id: 'o03', icon: '🎀', kicker: '街角同好会', title: '街角的同好会', hint: '雇可馨怡并营业到第 50 天', reward: { money: 120 }, rep: 0.03,
+      look: { bg: '#EDE3F5', hair: '#B48FD4', style: 4, acc: 'clip', cloth: '#8E7CC3' }, who: '可馨怡',
+      text: '每周五晚上，店里多了一张「同好会」的长桌。\n有人交换刚到的徽章，有人对着菜单争论哪款该加奶盖。\n可馨怡坐在最边上，一笔一笔地画着什么。\n你凑过去看——是这家店：门、槐树，还有那个踮着脚、够不到吧台的小孩。',
+      check: function (s) { return !!(s.staff && s.staff.st_kexinyi) && s.day >= 50; } },
+    { id: 'end', icon: '🍂', kicker: '终章', title: '老街志的最后一页', hint: '读完外婆的信（16 封）与老街记事（10 则）', reward: { money: 888 }, rep: 0.05,
+      text: '秋天的时候，《老街志》再版了。\n最后一页添了一行小字：\n「老槐树下，一叶茶铺。老板是个姑娘，茶是热的，人是亮的。」\n周伯把书合上，推了推眼镜：「你外婆让我转告你一句话——」\n「她说，她这辈子最得意的，不是那间铺子。」\n「是你。」',
+      check: function (s) { return s.mainCh >= D.STORY_MAIN.length && s.townCh >= D.STORY_TOWN.length; } }
+  ];
+
+  // 员工小传（漫画分镜 · 在员工面板点「小传」看）
+  var BIOS = {
+    st_kexinyi: '可馨怡在美院读大三。第一次来，她问能不能在这儿打工，「工资少点没关系，能穿自己想穿的衣服就行」。\n她会把自己的角色画下来，画了满满一本。\n有人问她为什么喜欢 cos，她想了想说：「因为变成别人的时候，才敢那么大声地笑。」',
+    st_daliu: '大刘管着三个街坊群。谁家老人吃药、谁家孩子放学没人接，他都记着。\n他嗓门大，人却细。进门先问一句「今天哪家的娃还没来？」\n街坊说：茶铺有大刘在，就像街口安了一杆秤——心里踏实。',
+    st_vivi: 'Vivi 是外地来的探店博主，行李箱比人还高。\n她拍照片有个规矩：不修图，不摆拍。\n「好喝就是好喝，不好喝就写不好喝。」她说，「你们家，我写的是『一杯茶，一条街的脾气』。」',
+    st_along: '阿龙在城墙根下当夜班保安，下了班就来打零工。\n夜里两点，街上只剩下路灯、货车和他。\n他总说：「这条街我守了十年，谁家凌晨几点还亮着灯，我闭着眼都知道。」',
+    st_laopan: '老潘焙了三十年的茶。他闻一下，就知道这批叶子是晴天采的还是雨后采的。\n他不太会说话，最常讲的一句是：「火候到了，它自己就香了。」\n柜台后头那把旧竹椅，是他自己带来的。',
+    st_rong: '蓉蓉走过三个城市的分店，从街边小摊一直做到连锁店的店长。\n「开店不难，」她说，「难的是每天早上开门那一刻，还愿意笑着跟第一个人说早上好。」\n她把这个，叫做「手艺」之外的手艺。'
+  };
+  D.STAFF.forEach(function (c) { if (BIOS[c.id]) c.bio = BIOS[c.id]; });
 })();
 
 </script>
@@ -2973,7 +3060,7 @@ Object.assign(window.EMOJI_ART, {
       settings: { sound: true, music: true },
       flags: { intro: false, tutDone: false, tutPending: null },
       craft: { ice: false, shake: false, finish: false, double: false, custom: false },
-      mainCh: 0, townCh: 0, customRecipes: [],
+      mainCh: 0, townCh: 0, sideCh: 0, customRecipes: [],
       teachQueue: [], mainQueue: [], storyQueue: [],
       compDays: 0, fairDay: 0,
       todayAct: null,
@@ -3017,6 +3104,7 @@ Object.assign(window.EMOJI_ART, {
       if (!s.craft) s.craft = { ice: false, shake: false, finish: false, double: false, custom: false };
       if (s.mainCh == null) s.mainCh = 0;
       if (s.townCh == null) s.townCh = 0;
+      if (s.sideCh == null) s.sideCh = 0;
       if (!s.customRecipes) s.customRecipes = [];
       if (!s.teachQueue) s.teachQueue = [];
       if (!s.mainQueue) s.mainQueue = [];
@@ -4130,6 +4218,16 @@ window.GAME = (function () {
         out.push({ kind: 'town', idx: s.townCh - 1, id: t.id, title: t.title, icon: t.icon || '📰' });
       }
     }
+    if (D.SIDE && s.sideCh < D.SIDE.length) {
+      var sd = D.SIDE[s.sideCh];
+      var ok3 = false; try { ok3 = sd.check(s); } catch (e) { ok3 = false; }
+      if (ok3) {
+        s.sideCh++;
+        if (sd.reward && sd.reward.money) s.money = G.r1(s.money + sd.reward.money);
+        if (sd.rep) s.rep = r3(s.rep + sd.rep);
+        out.push({ kind: 'side', idx: s.sideCh - 1, id: sd.id, title: sd.title, icon: sd.icon || '🎀' });
+      }
+    }
     out.forEach(function (x) { if (s.mainQueue.indexOf(x) < 0) s.mainQueue.push(x); });
     return out;
   };
@@ -4522,7 +4620,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.1</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v5.0</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -4916,11 +5014,12 @@ window.UI = {
     if (r.mainNews && r.mainNews.length) {
       mainHtml = '<div class="card main-card"><h3>📜 今天的来信与消息</h3>';
       r.mainNews.forEach(function (m) {
-        var ch = m.kind === 'letter' ? D.STORY_MAIN[m.idx] : D.STORY_TOWN[m.idx];
+        var ch = m.kind === 'letter' ? D.STORY_MAIN[m.idx] : (m.kind === 'side' ? (D.SIDE || [])[m.idx] : D.STORY_TOWN[m.idx]);
         if (!ch) return;
+        var kick = m.kind === 'letter' ? '外婆的信 · 第 ' + (m.idx + 1) + ' 封' : (m.kind === 'side' ? ((ch.icon || '🎀') + ' ' + (ch.kicker || '街坊新事')) : '老街记事');
         mainHtml += '<button class="story-open main-open" onclick="UI.showMain(\'' + m.kind + '\',' + m.idx + ')">' +
           '<span class="main-ic">' + (m.kind === 'letter' ? '✉️' : (ch.icon || '📰')) + '</span>' +
-          '<span><b>' + (m.kind === 'letter' ? '外婆的信 · 第 ' + (m.idx + 1) + ' 封' : '老街记事') + '</b><em>' + esc(ch.title) + '</em></span><i>阅读 →</i></button>';
+          '<span><b>' + kick + '</b><em>' + esc(ch.title) + '</em></span><i>阅读 →</i></button>';
       });
       mainHtml += '</div>';
     }
@@ -4983,6 +5082,7 @@ window.UI = {
     UI.render();
   };
 
+  // 漫画分镜弹窗（v5.0）：剧情都走这里
   UI.showStory = function (regId, ch) {
     var reg = D.REG_MAP[regId]; if (!reg) return;
     var c = reg.chapters[ch - 1]; if (!c) return;
@@ -4997,18 +5097,35 @@ window.UI = {
 
   // ---------- 主线 / 周伯课程 / 街坊事件 弹窗 ----------
   UI.showMain = function (kind, idx) {
-    var ch = kind === 'letter' ? D.STORY_MAIN[idx] : D.STORY_TOWN[idx];
-    if (!ch) return;
-    UI.sfx('letter');
     if (kind === 'letter') {
+      var ch = D.STORY_MAIN[idx]; if (!ch) return;
+      UI.sfx('letter');
       UI.openModal('<div class="letter-paper"><div class="letter-head">✉️ 外婆的信 · 第 ' + (idx + 1) + ' 封</div><h3>' + esc(ch.title) + '</h3>' +
         '<p class="letter-text">' + esc(ch.text) + '</p><div class="letter-sign">—— 外婆</div>' +
         '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
-    } else {
-      UI.openModal('<div class="news-paper"><div class="news-head">' + (ch.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(ch.title) + '</h3>' +
-        '<p class="letter-text">' + esc(ch.text) + '</p>' +
+    } else if (kind === 'town') {
+      var t = D.STORY_TOWN[idx]; if (!t) return;
+      UI.sfx('letter');
+      UI.openModal('<div class="news-paper"><div class="news-head">' + (t.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(t.title) + '</h3>' +
+        '<p class="letter-text">' + esc(t.text) + '</p>' +
+        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
+    } else if (kind === 'side') {
+      var sd = (D.SIDE || [])[idx]; if (!sd) return;
+      UI.sfx('story');
+      UI.openModal('<div class="news-paper"><div class="news-head">' + (sd.icon || '🎀') + ' ' + esc(sd.kicker || '街坊新事') + ' · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(sd.title) + '</h3>' +
+        '<p class="letter-text">' + esc(sd.text) + '</p>' +
         '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
     }
+  };
+
+  UI.showBio = function (staffId) {
+    var c = D.STAFF_MAP[staffId]; if (!c || !c.bio) return;
+    UI.sfx('story');
+    UI.openModal('<div class="story-modal">' +
+      '<div class="story-top">' + IC.avatarSVG(UI.staffLook(staffId), 58) + '<div><h3>' + esc(c.name) + ' · 小传</h3><div class="story-title">' + esc(c.role) + (c.spec ? ' · ' + esc(c.spec.name) : '') + '</div><div class="muted small">' + (c.spec ? esc(c.spec.desc) : '') + '</div></div></div>' +
+      '<p class="story-text">' + esc(c.bio) + '</p>' +
+      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>' +
+      '</div>');
   };
 
   UI.showLesson = function (id) {
@@ -5656,7 +5773,7 @@ window.UI = {
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
             (x.lead ? '<button class="btn tiny" onclick="UI.unlead(\'' + id + '\')">卸任店长</button>' : '') +
-            (train != null ? '<button class="btn tiny" onclick="UI.train(\'' + id + '\')">培训 ¥' + train + '</button>' : '<span class="tag">满级</span>') +
+            (c.bio ? '<button class="btn tiny" onclick="UI.showBio(\'' + id + '\')">📖 小传</button>' : '') + (train != null ? '<button class="btn tiny" onclick="UI.train(\'' + id + '\')">培训 ¥' + train + '</button>' : '<span class="tag">满级</span>') +
             '<button class="btn tiny ghost" onclick="UI.fire(\'' + id + '\')">解雇</button>' +
           '</div>' +
         '</div></div>';
@@ -5836,7 +5953,7 @@ window.UI = {
     var s = S();
     var tab = UI.storyTab || 'main';
     var out = '<div class="ov-tabs">' +
-      '<button class="ov-tab ' + (tab === 'main' ? 'on' : '') + '" onclick="UI.storyTab=\'main\';UI.renderOverlay()">主线 · ' + (s.mainCh + s.townCh) + '/' + (D.STORY_MAIN.length + D.STORY_TOWN.length) + '</button>' +
+      '<button class="ov-tab ' + (tab === 'main' ? 'on' : '') + '" onclick="UI.storyTab=\'main\';UI.renderOverlay()">主线 · ' + (s.mainCh + s.townCh + (s.sideCh || 0)) + '/' + (D.STORY_MAIN.length + D.STORY_TOWN.length + (D.SIDE ? D.SIDE.length : 0)) + '</button>' +
       '<button class="ov-tab ' + (tab === 'reg' ? 'on' : '') + '" onclick="UI.storyTab=\'reg\';UI.renderOverlay()">熟客 · ' + Object.keys(s.regulars).filter(function (k) { return s.regulars[k].chapter >= 4; }).length + '/10</button>' +
       '</div>';
     if (tab === 'main') {
@@ -5857,6 +5974,17 @@ window.UI = {
           out += '<details class="chap town-item"><summary><span class="chap-no">' + (ch.icon || '📰') + '</span>' + esc(ch.title) + '</summary><p class="letter-text">' + esc(ch.text) + '</p></details>';
         } else if (i === s.townCh) {
           out += '<div class="chap locked"><span class="chap-no">' + (ch.icon || '📰') + '</span> 🔒 ' + esc(ch.hint || '继续营业') + '</div>';
+        } else {
+          out += '<div class="chap locked dim"><span class="chap-no">…</span> ……</div>';
+        }
+      });
+      var sideArr = D.SIDE || [], sideN = s.sideCh || 0;
+      out += '<div class="tier-head">🎀 街角同好会 · 终章（' + sideN + '/' + sideArr.length + '）</div>';
+      sideArr.forEach(function (ch, i) {
+        if (i < sideN) {
+          out += '<details class="chap side-item"><summary><span class="chap-no">' + (ch.icon || '🎀') + '</span>' + esc(ch.title) + '</summary><p class="letter-text">' + esc(ch.text) + '</p><button class="link" onclick="UI.showMain(\'side\',' + i + ')">看漫画版 →</button></details>';
+        } else if (i === sideN) {
+          out += '<div class="chap locked"><span class="chap-no">' + (ch.icon || '🎀') + '</span> 🔒 ' + esc(ch.hint || '继续营业') + '</div>';
         } else {
           out += '<div class="chap locked dim"><span class="chap-no">…</span> ……</div>';
         }

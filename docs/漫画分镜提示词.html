@@ -1,0 +1,1128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《街角茶饮铺》漫画分镜 · 生图 AI 提示词手册</title>
+<style>
+:root{--bg:#F6EFDF;--card:#FFFBF2;--ink:#3B352B;--muted:#8A806C;--matcha:#7FA05A;--matcha-d:#4E6B3C;--line:#E3D8C0;--terra:#C97B4A}
+*{box-sizing:border-box}
+body{margin:0;background:#E7DEC8;color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+.page{max-width:820px;margin:0 auto;background:var(--bg);padding:26px 20px 60px;box-shadow:0 0 30px rgba(70,55,25,.12);min-height:100vh}
+h1{font-family:"Songti SC","STSong",serif;color:var(--matcha-d);font-size:30px;letter-spacing:3px;margin:8px 0 6px;border-bottom:3px solid var(--matcha);padding-bottom:10px}
+h2{font-family:"Songti SC","STSong",serif;color:var(--matcha-d);font-size:22px;letter-spacing:2px;margin:34px 0 10px;padding-left:10px;border-left:6px solid var(--matcha)}
+h3{font-size:17px;color:#41562F;margin:22px 0 8px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
+p,li{font-size:14.5px}
+blockquote{margin:10px 0;padding:8px 14px;background:#EEF4E3;border-left:4px solid var(--matcha);border-radius:0 10px 10px 0;color:#41562F}
+blockquote p{margin:2px 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#EFE6D0;padding:1px 5px;border-radius:5px}
+pre{background:#2F3328;color:#F4EAD2;padding:14px;border-radius:12px;overflow-x:auto;font-size:12.5px;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:10px 0 14px;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 1px 6px rgba(80,64,32,.08);font-size:13px;display:block;overflow-x:auto;white-space:normal}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#E9DFC5;color:#41562F;font-weight:700;white-space:nowrap}
+tr:nth-child(even) td{background:#FBF6E9}
+hr{border:none;border-top:2px dashed var(--line);margin:26px 0}
+a{color:var(--terra)}
+strong{color:#3A4A2A}
+@media (max-width:480px){.page{padding:18px 12px 50px}h1{font-size:24px}h2{font-size:19px}table{font-size:12px}th,td{padding:5px 6px}}
+@media print{body{background:#fff}.page{box-shadow:none;max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><div class="page"><h1>《街角茶饮铺》漫画分镜 · 生图 AI 提示词手册</h1>
+<blockquote>
+<p>用法：把每格的 <strong>Prompt</strong> 整段粘进生图 AI（Midjourney / SD / 即梦 / 可灵 / GPT 图像 等都适用），<strong>Negative</strong> 填进负向提示词框。
+画面里不要文字——旁白和对白留在游戏里叠（所以负向里排了 text）。</p>
+</blockquote>
+<h2>0. 统一规格</h2>
+<ul>
+<li><strong>比例</strong>：3:4 竖版（1024×1365 / 768×1024）</li>
+<li><strong>画风</strong>：水墨淡彩、细墨线、宣纸暖米底，和游戏里头像/封面同一套色板</li>
+<li><strong>构图</strong>：主体放中上部，下方约 1/4 留白（给旁白条），上方留一点给对白泡</li>
+<li><strong>人物</strong>：同一角色跨格保持一致 → 把角色卡里的英文片段整段贴进去</li>
+</ul>
+<h3>风格词 · 中文</h3>
+<p><code>水墨淡彩漫画分镜，3:4 竖构图，宣纸暖米色底，细墨线勾边，淡彩水色（抹茶绿 / 桃粉 / 藤黄 / 陶土 / 黛蓝）；圆润 Q 版人物、点状眼睛、腮红，温和的日常系气氛，手绘绘本质感，构图干净，不要文字</code></p>
+<h3>风格词 · English（贴在每条 prompt 开头）</h3>
+<pre><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text
+</code></pre>
+<h3>Negative prompt（负向词）</h3>
+<pre><code>text, letters, words, watermark, signature, logo, photo, photorealistic, 3D render, neon, cyberpunk, horror, gore, deformed hands, extra fingers, blurry, noisy, oversaturated, cropped face
+</code></pre>
+<h2>1. 角色卡</h2>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>外貌（中文）</th>
+<th>英文片段（贴进 prompt）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reg_po</td>
+<td>林阿婆｜68 岁 · 银白发髻、圆框眼镜、灰褐开衫、温和的笑</td>
+<td><code>elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile</code></td>
+</tr>
+<tr>
+<td>reg_xiaoman</td>
+<td>小满｜17 岁 · 黑发齐刘海 bob、红色发夹、校服蓝</td>
+<td><code>teenage girl, black bob hair with bangs, red hair clip, blue school uniform</code></td>
+</tr>
+<tr>
+<td>reg_ali</td>
+<td>阿蘅｜32 岁 · 栗色中分长发、发间一朵花、橘色围裙</td>
+<td><code>woman, chestnut long hair parted in the middle, a flower in her hair, orange apron</code></td>
+</tr>
+<tr>
+<td>reg_chen</td>
+<td>陈老师｜58 岁 · 灰白短发、眼镜、灰绿衬衫、爱夹着书</td>
+<td><code>retired teacher, grey short hair, glasses, grey-green shirt, holding a book</code></td>
+</tr>
+<tr>
+<td>reg_doudou</td>
+<td>豆豆｜8 岁 · 黑发双马尾、绿帽子、橙色上衣、踮脚够吧台</td>
+<td><code>little boy, black twin tails, green cap, orange top, tiptoeing at the counter</code></td>
+</tr>
+<tr>
+<td>reg_zhou</td>
+<td>老周｜45 岁 · 黑色短发、黄色外卖头盔与外套</td>
+<td><code>delivery rider, short black hair, yellow helmet and yellow jacket</code></td>
+</tr>
+<tr>
+<td>reg_gu</td>
+<td>老顾｜61 岁 · 灰白短发、眼镜、灰蓝工装、手指有茧</td>
+<td><code>watchmaker, grey hair, glasses, grey-blue work clothes</code></td>
+</tr>
+<tr>
+<td>reg_zhe</td>
+<td>阿哲｜29 岁 · 黑长发、低头看手机、深蓝卫衣、黑眼圈</td>
+<td><code>young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes</code></td>
+</tr>
+<tr>
+<td>reg_jiang</td>
+<td>小姜｜26 岁 · 深棕侧分短发、绿围巾、青色毛衣</td>
+<td><code>night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater</code></td>
+</tr>
+<tr>
+<td>reg_he</td>
+<td>阿鹤｜24 岁 · 棕发齐刘海、耳机、砖红上衣、背着吉他</td>
+<td><code>street singer, brown hair with bangs, headphones, brick-red top, guitar on his back</code></td>
+</tr>
+<tr>
+<td>zhou</td>
+<td>周伯｜60 多岁 · 灰白短发、眼镜、墨绿外套、慈祥</td>
+<td><code>kind old man, grey short hair, glasses, dark green jacket</code></td>
+</tr>
+<tr>
+<td>grandma</td>
+<td>外婆｜70 多岁 · 银白发髻、圆框眼镜、暖灰开衫</td>
+<td><code>grandmother, silver hair bun, round glasses, warm grey cardigan</code></td>
+</tr>
+<tr>
+<td>kexinyi</td>
+<td>可馨怡｜20 岁 · 紫色双马尾、粉色发夹、紫罗兰色衣服、COS 女孩</td>
+<td><code>cosplay girl, purple twin tails, pink hair clip, violet outfit</code></td>
+</tr>
+<tr>
+<td>daliu</td>
+<td>大刘｜40 岁 · 短发、深蓝工装外套、笑得响亮</td>
+<td><code>sturdy community organizer, short hair, navy jacket, big laugh</code></td>
+</tr>
+<tr>
+<td>vivi</td>
+<td>Vivi｜25 岁 · 长发、胸前挂着相机、浅色风衣</td>
+<td><code>travel blogger, long hair, camera on a strap, light trench coat</code></td>
+</tr>
+<tr>
+<td>along</td>
+<td>阿龙｜35 岁 · 寸头、保安制服外套</td>
+<td><code>night-shift guard, buzz cut, uniform jacket</code></td>
+</tr>
+</tbody>
+</table>
+<h2>2. 场景卡</h2>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>画面</th>
+<th>英文片段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>street</td>
+<td>老街街景：老槐树、矮屋屋顶、小灯笼</td>
+<td><code>old street with a huge scholar tree, low tiled roofs, small lanterns</code></td>
+</tr>
+<tr>
+<td>shop</td>
+<td>一叶茶铺门口：绿白条纹遮阳篷、「一叶茶铺」木牌、「营业中」吊牌、玻璃门、门口的橘猫</td>
+<td><code>storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door</code></td>
+</tr>
+<tr>
+<td>counter</td>
+<td>店内柜台：窗外太阳、吊灯、架上的瓶罐、木柜台与一杯茶</td>
+<td><code>inside the tea shop counter area: window with sun, pendant lamp, jars on a shelf, wooden counter with a cup of tea</code></td>
+</tr>
+<tr>
+<td>rain</td>
+<td>雨天：灰蓝的天、斜雨、陶土色雨伞、水洼</td>
+<td><code>rainy day: grey-blue sky, slanting rain, terracotta umbrella, puddle</code></td>
+</tr>
+<tr>
+<td>night</td>
+<td>夜晚：深蓝夜空、弯月、亮着灯的窗、街灯</td>
+<td><code>night: deep blue sky, crescent moon, lit windows, street lamp</code></td>
+</tr>
+<tr>
+<td>letter</td>
+<td>一封信的特写：米色信纸、墨色手写字迹、一枚朱红印章</td>
+<td><code>close-up of a handwritten letter on rice paper, ink strokes, a red seal</code></td>
+</tr>
+<tr>
+<td>tree</td>
+<td>老槐树特写：粗树干、斑驳的树影</td>
+<td><code>close-up of the old scholar tree: thick trunk, dappled shade</code></td>
+</tr>
+<tr>
+<td>fair</td>
+<td>老街茶会：三角彩旗、橘色灯笼、长桌与茶杯</td>
+<td><code>old-street tea fair: bunting flags, orange lanterns, long table with tea cups</code></td>
+</tr>
+<tr>
+<td>morning</td>
+<td>清晨：地平线上的太阳、暖色天光</td>
+<td><code>early morning: sun on the horizon, warm light, rays over the roofs</code></td>
+</tr>
+<tr>
+<td>garden</td>
+<td>养老院小院：长椅、桂花树、矮墙</td>
+<td><code>courtyard of a nursing home: bench, osmanthus tree, low wall</code></td>
+</tr>
+</tbody>
+</table>
+<h2>3. 章节分镜提示词（按游戏内数据自动拆格）</h2>
+<p>拼法：<strong>风格词 + scene 英文 + 角色英文 + 情绪/动作 + Negative</strong>。下表每行一格的 prompt 已按这个顺序拼好，可直接复制。</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>格</th>
+<th>scene</th>
+<th>who</th>
+<th>Prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外婆的信 · 第 1 封《开张那天的信》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头 你要真把这卷帘门拉起来了，外婆怕是要睡不着——高兴的那</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 1 封《开张那天的信》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 三句话你记着：茶要现泡，账要天天记，人要比茶更热乎。 头三天</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 2 封《旧账本的第一页》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 这本账本跟了我三十年。 你翻到第一页看看，字丑，可每一笔都是</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 2 封《旧账本的第一页》</td>
+<td>2</td>
+<td>rain</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: rainy day: grey-blue sky, slanting rain, terracotta umbrella, puddle, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 下雨天我总是多煮半壶热茶。 淋湿的人进门，先给一杯热的，不收</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 3 封《巷口的名字》</td>
+<td>1</td>
+<td>tree</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 老槐树底下做买卖，靠的不是嗓门，是记性。 谁家孩子不吃甜的，</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 3 封《巷口的名字》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 人家肯叫你一声，是因为你记得住他。 ——外婆</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 4 封《不用开口的那一杯》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 等你哪天遇上一个人，不用他开口，你就知道他要什么——到那一天</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 4 封《不用开口的那一杯》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 到那时你会明白我。 我在这条街上站了一辈子，站到最后，记下的</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 5 封《第二盏灯》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 听说你在别处也点了一盏灯。 好。 别怕，灶上那点火分出去，不</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 5 封《第二盏灯》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 只是挑店长，眼睛要毒：挑那个会记得给客人多添半勺料的，别挑只</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 6 封《下雨天》</td>
+<td>1</td>
+<td>rain</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: rainy day: grey-blue sky, slanting rain, terracotta umbrella, puddle, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 巷口的人开始把这儿当个去处了。 去处是什么？ 是下雨天没带伞</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 6 封《下雨天》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 街坊不常夸人。 要是听见谁说一句，就当是给你评了奖。 ——外</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 7 封《满月》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 一个月了。 账本翻到第几页了？ 回头看看头一天的自己，是不是</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 7 封《满月》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 茶凉了，可以再热；人要是凉了，就难了。 ——外婆</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 8 封《一条街的香气》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 一条街上有三盏灯是你点的了。 我年轻的时候，最想做的事就是让</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 8 封《一条街的香气》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 那会儿人家笑我，说一个卖茶的，心怎么这么大。 你替我做到了。</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 9 封《远道而来》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 有客人大老远跑来，就为了喝你一杯茶。 别慌，照着平常那样做就</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 9 封《远道而来》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 好喝的东西不需要花里胡哨。 人家大老远来，喝的就是你那份平常</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 10 封《换季》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 一年四季，茶单也要跟着换。 春天给一点花香，夏天给一口凉的，</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 10 封《换季》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 顺着节气走，日子就不会太难。 人也一样。 什么季节，做什么季</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 11 封《五盏灯》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 从巷口到码头，五盏灯了。 我这一辈子，想都没敢想。 可别累坏</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 11 封《五盏灯》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: ——外婆</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 12 封《外婆的答案》</td>
+<td>1</td>
+<td>morning</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: early morning: sun on the horizon, warm light, rays over the roofs, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 从前有人问我：守着一间小铺子，到底图个什么。 那时候我答不上</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 12 封《外婆的答案》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头，你已经比我做得好了。 往后这铺子的香气，是你的了。 —</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 13 封《城南的地址》</td>
+<td>1</td>
+<td>garden</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: courtyard of a nursing home: bench, osmanthus tree, low wall, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头 听说你一直往老宅的地址寄信。 傻孩子，我早不在那儿住了</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 13 封《城南的地址》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 别总托人送东西来。 人和我说说话，比什么都强。 ——外婆</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 14 封《带一杯热的》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头 今天你带来的那杯茶，我喝了两口，就舍不得往下咽了。 同</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 14 封《带一杯热的》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 我说，是我孙女。 她不信，说哪有这么年轻又会做茶的。 我说，</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 15 封《外婆回店》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头 周伯推我回了趟老店。 我坐在窗边那个老位置上，看了一下</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 15 封《外婆回店》</td>
+<td>2</td>
+<td>tree</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 可我一抬头，槐树的影子还照在原来的地方。 街坊一个接一个进来</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 16 封《外婆的答案（终章）》</td>
+<td>1</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 丫头 你问我，守着这么一间小铺子，一辈子到底图什么。 我年轻</code></td>
+</tr>
+<tr>
+<td>外婆的信 · 第 16 封《外婆的答案（终章）》</td>
+<td>2</td>
+<td>letter</td>
+<td>grandma</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 不是图那几文茶钱。 是图这条街上，有人路过的时候，会想起你。</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 1 则《街口的新围挡》</td>
+<td>1</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 街口斜对面围起了蓝铁皮，一围就是半个月。 开张那天红布一揭，</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 1 则《街口的新围挡》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 底下还有一行小字——全国连锁，第 1203 家门店。 周伯拎</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 2 则《买一送一》</td>
+<td>1</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 千杯茶饮开业大酬宾，大喇叭从早响到晚：买一送一，第二杯不要钱</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 2 则《买一送一》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 那几天，咱店门口的客人被分走了不少。 周伯说</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 3 则《老街要改造》</td>
+<td>1</td>
+<td>tree</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, mood: 一张红头公告贴在了老槐树上：老街片区列入改造计划，的旧铺面限</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 3 则《老街要改造》</td>
+<td>2</td>
+<td>tree</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, mood: 街坊们围在公告底下，看了一遍又一遍，谁也没吭声。 老槐树的影</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 4 则《街坊议事会》</td>
+<td>1</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 晚上的议事会，挤了一屋子人。 陈老师推了推眼镜</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 4 则《街坊议事会》</td>
+<td>2</td>
+<td>fair</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old-street tea fair: bunting flags, orange lanterns, long table with tea cups, mood: 大家合计了半宿，拍了板：办一场，把这条街的好，摆到明面上给人</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 5 则《一本《老街志》》</td>
+<td>1</td>
+<td>letter</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, mood: 阿蘅挨家挨户收来旧照片，陈老师带着几个孩子写文章，老顾把他修</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 5 则《一本《老街志》》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 一本手写的《老街志》装订成册，放在每家的柜台上。 翻到最后一</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 6 则《老街茶会》</td>
+<td>1</td>
+<td>fair</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old-street tea fair: bunting flags, orange lanterns, long table with tea cups, mood: 茶会那天，整条街的门口都摆上了长桌。 你门口排起了队，每个人</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 6 则《老街茶会》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 收摊的时候陈老师问了一句：没人应声，可谁的脸上都没了前些日子</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 7 则《记者来了》</td>
+<td>1</td>
+<td>letter</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, mood: 市报的记者在巷口蹲了一下午，拍了不少照片。 见报那天的标题是</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 7 则《记者来了》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 千杯茶饮的片区经理也来了，站在门口看了很久，最后买了一杯，什</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 8 则《修旧如旧》</td>
+<td>1</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 新的公示贴出来了：老街片区改为，明年开春动工。</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 8 则《修旧如旧》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 周伯把公告从头到尾念了一遍，又念一遍，笑了</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 9 则《千杯茶饮的最后一天》</td>
+<td>1</td>
+<td>tree</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, mood: 千杯茶饮的卷帘门落下来了。 玻璃门里收拾得干干净净，柜台上压</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 9 则《千杯茶饮的最后一天》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 落款是那位只在开业那天站过门口、后来买过一杯茶的片区经理。</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 10 则《老街的春天》</td>
+<td>1</td>
+<td>tree</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, mood: 修旧如旧的脚手架拆掉了。 老槐树还在原来的地方，树下的石板路</code></td>
+</tr>
+<tr>
+<td>老街记事 · 第 10 则《老街的春天》</td>
+<td>2</td>
+<td>street</td>
+<td>-</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, mood: 街坊说，那都是《老街志》里写过的人。 阿蘅在门口插了第一枝春</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 1 则《两个气球跟着她进门》</td>
+<td>1</td>
+<td>shop</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 门口站着一个戴粉色假发的女孩，手里拎着两袋东西，身后还跟着两</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 1 则《两个气球跟着她进门》</td>
+<td>2</td>
+<td>shop</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 她说自己喜欢的感觉。 从那天起，店里偶尔会多出几位举着相机的</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 2 则《漫展那两天》</td>
+<td>1</td>
+<td>shop</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 漫展那两天，店里挂上了三角小旗，门口立着可馨怡亲手画的立牌。</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 2 则《漫展那两天》</td>
+<td>2</td>
+<td>shop</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 你点了点头。</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 3 则《街角的同好会》</td>
+<td>1</td>
+<td>shop</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 每周五晚上，店里多了一张的长桌。 有人交换刚到的徽章，有人对</code></td>
+</tr>
+<tr>
+<td>街角同好会 · 第 3 则《街角的同好会》</td>
+<td>2</td>
+<td>tree</td>
+<td>kexinyi</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, character: cosplay girl, purple twin tails, pink hair clip, violet outfit, mood: 可馨怡坐在最边上，一笔一笔地画着什么。 你凑过去看——是这家</code></td>
+</tr>
+<tr>
+<td>终章 · 第 4 则《老街志的最后一页》</td>
+<td>1</td>
+<td>tree</td>
+<td>zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, character: kind old man, grey short hair, glasses, dark green jacket, mood: 秋天的时候，《老街志》再版了。 最后一页添了一行小字</code></td>
+</tr>
+<tr>
+<td>终章 · 第 4 则《老街志的最后一页》</td>
+<td>2</td>
+<td>shop</td>
+<td>zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: storefront of a tiny tea shop: green-white striped awning, wooden signboard, hanging "open" plaque, glass door, orange cat at the door, character: kind old man, grey short hair, glasses, dark green jacket, mood: 周伯把书合上，推了推眼镜</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 1 段《无糖的老规矩》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 林阿婆每天上午九点半到，普洱仙草，无糖，从来不用问。 喝第一</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 1 段《无糖的老规矩》</td>
+<td>2</td>
+<td>tree</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of the old scholar tree: thick trunk, dappled shade, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 说这话的时候她望着街对面的老槐树，也不知道是在看树，还是在看</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 2 段《茶厂的旧事》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 她十六岁进茶厂，在拣茶车间里一坐就是二十二年。 手指头上的老</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 2 段《茶厂的旧事》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 后来厂子改了，机器一响，人就不值钱了。</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 3 段《那把空椅子》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 茶厂的老姐妹一年比一年少，上个月又走了一个，比她还小两岁。</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 3 段《那把空椅子》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 说完她停了一下，又补一句</code></td>
+</tr>
+<tr>
+<td>林阿婆 · 第 4 段《一罐旧茶》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_po</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: elderly woman, silver hair bun, round glasses, grey-brown cardigan, gentle smile, mood: 阿婆送来一只铁皮罐，漆掉了半边，是当年厂里发的劳保茶罐，里头</code></td>
+</tr>
+<tr>
+<td>小满 · 第 1 段《放学的第一杯》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 下午四点半，放学铃过后的七八分钟，小满背着书包冲进来，校服袖</code></td>
+</tr>
+<tr>
+<td>小满 · 第 1 段《放学的第一杯》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 后来每回进门，她都要先清清嗓子，认认真真叫一声，像在做一道必</code></td>
+</tr>
+<tr>
+<td>小满 · 第 2 段《草稿纸背面》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 等茶的工夫，她背单词，背两行就分出神来，在草稿纸背面画画。</code></td>
+</tr>
+<tr>
+<td>小满 · 第 2 段《草稿纸背面》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 说完自己先笑了</code></td>
+</tr>
+<tr>
+<td>小满 · 第 3 段《模考之后》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 那次模考砸了。 小满趴在窗边那张木桌上，半天没吭声，珍珠一颗</code></td>
+</tr>
+<tr>
+<td>小满 · 第 3 段《模考之后》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 她抬起头看了看杯子，又低下头，把珍珠一颗一颗吃完了。</code></td>
+</tr>
+<tr>
+<td>小满 · 第 4 段《北方的信》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_xiaoman</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: teenage girl, black bob hair with bangs, red hair clip, blue school uniform, mood: 出分那天，小满举着手机冲进店门，声音都是抖的。 录取通知书到</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 1 段《隔壁的花香》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 隔壁花店的阿蘅每天下午三点多来，围裙上还沾着泥。 人还没站定</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 2 段《花与茶》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 她常把卖不完的花拿来换茶喝。 今天杯边别着一小枝洋桔梗，淡紫</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 2 段《花与茶》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 她低头看了看那枝花</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 3 段《梅雨季》</td>
+<td>1</td>
+<td>rain</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: rainy day: grey-blue sky, slanting rain, terracotta umbrella, puddle, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 梅雨季生意最淡。 那天她在店里坐了很久，面前摊着一沓进货单，</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 3 段《梅雨季》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 那杯桂花冻乌龙在她手边凉透了，也没见她喝几口。</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 4 段《窗台上的花》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 花店没关。 过了几天，她门口多了一块小黑板，粉笔字写得圆圆的</code></td>
+</tr>
+<tr>
+<td>阿蘅 · 第 4 段《窗台上的花》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_ali</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: woman, chestnut long hair parted in the middle, a flower in her hair, orange apron, mood: 有人问她图什么，她一边剪枝一边说</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 1 段《午后的读书人》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 陈老师总在下午两点最清静的时候来，一杯山野乌龙，一本翻得起了</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 1 段《午后的读书人》</td>
+<td>2</td>
+<td>letter</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 他写字用钢笔，一笔一画，写几行就要把笔在纸上顿一顿，像在跟自</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 2 段《作文本》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 有回他起身接水，本子摊在桌上忘了合。 上面密密麻麻全是改过的</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 3 段《粉笔灰》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 他的拇指和食指侧面有一层薄茧，是粉笔磨出来的。 那天他在店里</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 4 段《一叶知时》</td>
+<td>1</td>
+<td>counter</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: inside the tea shop counter area: window with sun, pendant lamp, jars on a shelf, wooden counter with a cup of tea, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 后来周末的下午，窗边那张桌旁会多出两三个孩子，小声背书，陈老</code></td>
+</tr>
+<tr>
+<td>陈老师 · 第 4 段《一叶知时》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_chen</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: retired teacher, grey short hair, glasses, grey-green shirt, holding a book, mood: 他说这是从前改作业时想起的句子——叶子黄了，就知道秋天来了；</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 1 段《踮着脚点单》</td>
+<td>1</td>
+<td>counter</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: inside the tea shop counter area: window with sun, pendant lamp, jars on a shelf, wooden counter with a cup of tea, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 豆豆要踮起脚才够得着吧台，然后把零钱袋倒过来，硬币叮叮当当倒</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 1 段《踮着脚点单》</td>
+<td>2</td>
+<td>night</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: night: deep blue sky, crescent moon, lit windows, street lamp, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 给妈妈的！ 她上夜班好辛苦，要最甜的！</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 2 段《妈妈的秘密》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 他神秘兮兮地凑过来，压低了声音：说完歪着头想了想</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 3 段《撒了一地硬币》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 零钱袋的拉链坏了，硬币哗啦撒了一地，滚得到处都是。 豆豆的眼</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 3 段《撒了一地硬币》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 我们一起蹲在地上，把硬币一枚一枚捡回来，又给他煮了一小杯布丁</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 4 段《小帮手》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 暑假里，豆豆用攒下的零花钱买了个新钱包，还主动领了店门口两盆</code></td>
+</tr>
+<tr>
+<td>豆豆 · 第 4 段《小帮手》</td>
+<td>2</td>
+<td>letter</td>
+<td>reg_doudou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: little boy, black twin tails, green cap, orange top, tiptoeing at the counter, mood: 他妈妈来的那天，杯子上贴着一张小纸条，画着一个歪歪扭扭的笑脸</code></td>
+</tr>
+<tr>
+<td>老周 · 第 1 段《五分钟的歇脚》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 老周的电动车永远停在门口最边上，不挡道。 跑单只歇五分钟，要</code></td>
+</tr>
+<tr>
+<td>老周 · 第 1 段《五分钟的歇脚》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 说完又戴回头盔，一拧油门，后视镜上挂着的小挂件晃得厉害。</code></td>
+</tr>
+<tr>
+<td>老周 · 第 2 段《后座的旧照片》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 他车箱里夹着一张照片，边上用透明胶粘过好几回，已经翘了角。</code></td>
+</tr>
+<tr>
+<td>老周 · 第 2 段《后座的旧照片》</td>
+<td>2</td>
+<td>letter</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 说完他把照片往里塞了塞</code></td>
+</tr>
+<tr>
+<td>老周 · 第 3 段《视频通话》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 他常在等茶的工夫打视频，声音压得很低。 那头说了什么，他笑着</code></td>
+</tr>
+<tr>
+<td>老周 · 第 3 段《视频通话》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 走出两步，还回头摆了摆手。</code></td>
+</tr>
+<tr>
+<td>老周 · 第 4 段《暑假》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 暑假，老周把女儿带来了。 小姑娘点单的时候学着爸爸的样子，说</code></td>
+</tr>
+<tr>
+<td>老周 · 第 4 段《暑假》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_zhou</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: delivery rider, short black hair, yellow helmet and yellow jacket, mood: 老周笑得特别大声</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 1 段《对时间的人》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 对街修表的老顾，每天下午三点整到店，前后差不了两分钟。 他永</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 1 段《对时间的人》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 说完就闭上眼歇一会儿，像在听什么声音。</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 2 段《修不完的表》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 他工作台的玻璃柜里摆满了表，每一只他都说得出主人是谁、哪年修</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 3 段《老花镜》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 老顾的眼睛开始花了。 最小的那个齿轮，他捏着镊子试了两次，手</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 4 段《滴答声》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 后来他收了隔壁街一个不爱说话的小伙子当徒弟。 两张工作台并排</code></td>
+</tr>
+<tr>
+<td>老顾 · 第 4 段《滴答声》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_gu</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: watchmaker, grey hair, glasses, grey-blue work clothes, mood: 有人问老顾，还修得动吗？ 他头也不抬</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 1 段《十点半的冷萃》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 阿哲总是十点半才来，眼睛下面两片青，抱着笔记本电脑像抱着块砖</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 2 段《芋圆殿下》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 他手机屏保是只橘猫，叫芋圆。 说起猫的时候，他这周第一次笑了</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 3 段《上线前夜》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 系统上线的前一晚，他坐在最角落，冷萃换成了热红茶。 他嘴上这</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 3 段《上线前夜》</td>
+<td>2</td>
+<td>morning</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: early morning: sun on the horizon, warm light, rays over the roofs, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 走的时候把电脑包往肩上一甩，回头丢下一句</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 4 段《带薪休假》</td>
+<td>1</td>
+<td>letter</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: close-up of a handwritten letter on rice paper, ink strokes, a red seal, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 上线成功了。 他发来一张照片：橘猫肚皮朝天，四脚摊开，趴在他</code></td>
+</tr>
+<tr>
+<td>阿哲 · 第 4 段《带薪休假》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_zhe</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: young programmer, long black hair, looking at his phone, dark blue hoodie, tired eyes, mood: 后来他来得少了，每个月总还会来那么两三回，进门先喊一声，眼睛</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 1 段《早晨七点》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 小姜总是早上七点来，脸色白白的，口罩拉到下巴，头发随手扎成一</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 1 段《早晨七点》</td>
+<td>2</td>
+<td>night</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: night: deep blue sky, crescent moon, lit windows, street lamp, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 声音很轻，像熬了一整夜之后剩下的那一点力气。</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 2 段《十三床》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 她说病房里有个住十三床的小朋友，最爱喝甜甜的奶茶，可惜不能喝</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 3 段《熬过来了》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 有一阵子她好久没来。 再来时人瘦了一圈，坐下就长长地出了一口</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 4 段《一杯「出院」》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 十三床出院的那天早上，小姜真的带着他来了。 小朋友捧着一杯无</code></td>
+</tr>
+<tr>
+<td>小姜 · 第 4 段《一杯「出院」》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_jiang</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: night-shift nurse, dark-brown side-parted hair, green scarf, teal sweater, mood: 小姜站在旁边，冲我们比了个口型——。 然后她给自己也点了一杯</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 1 段《河堤上的吉他》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 打烊前，常能看见一个背着吉他的年轻人从店门口路过，嗓子是哑的</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 1 段《河堤上的吉他》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 他接杯子的时候，指腹上有几道被琴弦压出来的印子。</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 2 段《唱给路灯听》</td>
+<td>1</td>
+<td>night</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: night: deep blue sky, crescent moon, lit windows, street lamp, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 他的琴盒里没几张钱，最多的一天，也只够买两瓶矿泉水。 他把杯</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 3 段《第一排》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 有天傍晚，一个路过的大爷停下来听他唱，听完一首还拍了手。 后</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 3 段《第一排》</td>
+<td>2</td>
+<td>street</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 有人举起手机来拍，他紧张得把同一首歌唱了两遍，唱完露出一只通</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 4 段《街角起风》</td>
+<td>1</td>
+<td>street</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 现在每周五晚上，店门口多了一把吉他和一只小音箱。 阿鹤唱自己</code></td>
+</tr>
+<tr>
+<td>阿鹤 · 第 4 段《街角起风》</td>
+<td>2</td>
+<td>counter</td>
+<td>reg_he</td>
+<td><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: inside the tea shop counter area: window with sun, pendant lamp, jars on a shelf, wooden counter with a cup of tea, character: street singer, brown hair with bangs, headphones, brick-red top, guitar on his back, mood: 唱到这一句，他总要朝店里看一眼。</code></td>
+</tr>
+</tbody>
+</table>
+<h2>4. 两条完整示例</h2>
+<p><strong>① 外婆的信 · 第 13 封《城南的地址》第 1 格（garden + grandma）</strong></p>
+<pre><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: courtyard of a nursing home: bench, osmanthus tree, low wall, character: grandmother, silver hair bun, round glasses, warm grey cardigan, mood: 外婆坐在养老院长椅上望向桂花树，手里握着一封信
+Negative: text, letters, words, watermark, signature, logo, photo, photorealistic, 3D render, neon, cyberpunk, horror, gore, deformed hands, extra fingers, blurry, noisy, oversaturated, cropped face
+</code></pre>
+<p><strong>② 终章《老街志的最后一页》第 1 格（street + zhou）</strong></p>
+<pre><code>ink-wash watercolor manga panel (水墨淡彩), 3:4 vertical, warm rice-paper cream background (#FBF4E4), fine dark-ink outlines (#3F382C), soft watercolor washes: matcha green #9FBE86, peach #E9B7B0, gamboge #F6D88E, terracotta #C97B4A, indigo #5E6B8A, rounded chibi characters, dot eyes, blush, gentle slice-of-life mood, hand-drawn storybook look, clean composition, no text, scene: old street with a huge scholar tree, low tiled roofs, small lanterns, character: kind old man, grey short hair, glasses, dark green jacket, mood: 秋天，周伯站在老槐树下翻着一本书，风吹起落叶
+Negative: text, letters, words, watermark, signature, logo, photo, photorealistic, 3D render, neon, cyberpunk, horror, gore, deformed hands, extra fingers, blurry, noisy, oversaturated, cropped face
+</code></pre>
+<h2>5. 出图后怎么用</h2>
+<ul>
+<li>命名：<code>&lt;章节 key&gt;-&lt;格号&gt;.png</code>（例 <code>main12-1.png</code> = 第 13 封第 1 格；<code>reg_po-0-1.png</code> = 林阿婆第 1 段第 1 格）</li>
+<li>发给我就能接进游戏里的阅读弹窗（或先自己存着）</li>
+<li>图里不要写旁白/对白——文字仍由游戏按台词渲染</li>
+</ul>
+<h2>6. 一致性检查</h2>
+<ul>
+<li>[ ] 同一角色的发型、发色、配饰每格一致（对照角色卡）</li>
+<li>[ ] 3:4 竖版，主体没被裁</li>
+<li>[ ] 画面里没有字</li>
+<li>[ ] 暖米底 + 淡彩，不刺眼</li>
+<li>[ ] 下方 1/4 基本留白</li>
+</ul>
+<p>（由脚本按游戏数据自动生成：70 章 / 127 格）</p></div></body></html>

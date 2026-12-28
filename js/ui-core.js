@@ -120,7 +120,7 @@ window.UI = {
       '<button class="btn ghost" onclick="UI.openOverlay(\'help\')">怎么玩</button>' +
       '</div>' +
       '<div class="sound-hint hidden" id="soundHint" onclick="UI.kickAudio ? UI.kickAudio() : 0">♪ 轻触屏幕 · 播放配乐</div>' +
-      '<p class="title-foot">自动存档在本地 · 不用联网 · v4.1</p>' +
+      '<p class="title-foot">自动存档在本地 · 不用联网 · v5.0</p>' +
       '</div>';
   }
   UI.continueGame = function () {
@@ -514,11 +514,12 @@ window.UI = {
     if (r.mainNews && r.mainNews.length) {
       mainHtml = '<div class="card main-card"><h3>📜 今天的来信与消息</h3>';
       r.mainNews.forEach(function (m) {
-        var ch = m.kind === 'letter' ? D.STORY_MAIN[m.idx] : D.STORY_TOWN[m.idx];
+        var ch = m.kind === 'letter' ? D.STORY_MAIN[m.idx] : (m.kind === 'side' ? (D.SIDE || [])[m.idx] : D.STORY_TOWN[m.idx]);
         if (!ch) return;
+        var kick = m.kind === 'letter' ? '外婆的信 · 第 ' + (m.idx + 1) + ' 封' : (m.kind === 'side' ? ((ch.icon || '🎀') + ' ' + (ch.kicker || '街坊新事')) : '老街记事');
         mainHtml += '<button class="story-open main-open" onclick="UI.showMain(\'' + m.kind + '\',' + m.idx + ')">' +
           '<span class="main-ic">' + (m.kind === 'letter' ? '✉️' : (ch.icon || '📰')) + '</span>' +
-          '<span><b>' + (m.kind === 'letter' ? '外婆的信 · 第 ' + (m.idx + 1) + ' 封' : '老街记事') + '</b><em>' + esc(ch.title) + '</em></span><i>阅读 →</i></button>';
+          '<span><b>' + kick + '</b><em>' + esc(ch.title) + '</em></span><i>阅读 →</i></button>';
       });
       mainHtml += '</div>';
     }
@@ -581,6 +582,7 @@ window.UI = {
     UI.render();
   };
 
+  // 漫画分镜弹窗（v5.0）：剧情都走这里
   UI.showStory = function (regId, ch) {
     var reg = D.REG_MAP[regId]; if (!reg) return;
     var c = reg.chapters[ch - 1]; if (!c) return;
@@ -595,18 +597,35 @@ window.UI = {
 
   // ---------- 主线 / 周伯课程 / 街坊事件 弹窗 ----------
   UI.showMain = function (kind, idx) {
-    var ch = kind === 'letter' ? D.STORY_MAIN[idx] : D.STORY_TOWN[idx];
-    if (!ch) return;
-    UI.sfx('letter');
     if (kind === 'letter') {
+      var ch = D.STORY_MAIN[idx]; if (!ch) return;
+      UI.sfx('letter');
       UI.openModal('<div class="letter-paper"><div class="letter-head">✉️ 外婆的信 · 第 ' + (idx + 1) + ' 封</div><h3>' + esc(ch.title) + '</h3>' +
         '<p class="letter-text">' + esc(ch.text) + '</p><div class="letter-sign">—— 外婆</div>' +
         '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
-    } else {
-      UI.openModal('<div class="news-paper"><div class="news-head">' + (ch.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(ch.title) + '</h3>' +
-        '<p class="letter-text">' + esc(ch.text) + '</p>' +
+    } else if (kind === 'town') {
+      var t = D.STORY_TOWN[idx]; if (!t) return;
+      UI.sfx('letter');
+      UI.openModal('<div class="news-paper"><div class="news-head">' + (t.icon || '📰') + ' 老街记事 · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(t.title) + '</h3>' +
+        '<p class="letter-text">' + esc(t.text) + '</p>' +
+        '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
+    } else if (kind === 'side') {
+      var sd = (D.SIDE || [])[idx]; if (!sd) return;
+      UI.sfx('story');
+      UI.openModal('<div class="news-paper"><div class="news-head">' + (sd.icon || '🎀') + ' ' + esc(sd.kicker || '街坊新事') + ' · 第 ' + (idx + 1) + ' 则</div><h3>' + esc(sd.title) + '</h3>' +
+        '<p class="letter-text">' + esc(sd.text) + '</p>' +
         '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div></div>');
     }
+  };
+
+  UI.showBio = function (staffId) {
+    var c = D.STAFF_MAP[staffId]; if (!c || !c.bio) return;
+    UI.sfx('story');
+    UI.openModal('<div class="story-modal">' +
+      '<div class="story-top">' + IC.avatarSVG(UI.staffLook(staffId), 58) + '<div><h3>' + esc(c.name) + ' · 小传</h3><div class="story-title">' + esc(c.role) + (c.spec ? ' · ' + esc(c.spec.name) : '') + '</div><div class="muted small">' + (c.spec ? esc(c.spec.desc) : '') + '</div></div></div>' +
+      '<p class="story-text">' + esc(c.bio) + '</p>' +
+      '<div class="modal-btns"><button class="btn primary" onclick="UI.closeModal()">我知道了</button></div>' +
+      '</div>');
   };
 
   UI.showLesson = function (id) {

@@ -157,7 +157,7 @@
             '<select class="mini-select" onchange="UI.onAssign(this,\'' + id + '\')">' + opts + '</select>' +
             (x.store !== s.active && !x.lead ? '<button class="btn tiny" onclick="UI.setLead(\'' + id + '\')">设为店长</button>' : '') +
             (x.lead ? '<button class="btn tiny" onclick="UI.unlead(\'' + id + '\')">卸任店长</button>' : '') +
-            (train != null ? '<button class="btn tiny" onclick="UI.train(\'' + id + '\')">培训 ¥' + train + '</button>' : '<span class="tag">满级</span>') +
+            (c.bio ? '<button class="btn tiny" onclick="UI.showBio(\'' + id + '\')">📖 小传</button>' : '') + (train != null ? '<button class="btn tiny" onclick="UI.train(\'' + id + '\')">培训 ¥' + train + '</button>' : '<span class="tag">满级</span>') +
             '<button class="btn tiny ghost" onclick="UI.fire(\'' + id + '\')">解雇</button>' +
           '</div>' +
         '</div></div>';
@@ -337,7 +337,7 @@
     var s = S();
     var tab = UI.storyTab || 'main';
     var out = '<div class="ov-tabs">' +
-      '<button class="ov-tab ' + (tab === 'main' ? 'on' : '') + '" onclick="UI.storyTab=\'main\';UI.renderOverlay()">主线 · ' + (s.mainCh + s.townCh) + '/' + (D.STORY_MAIN.length + D.STORY_TOWN.length) + '</button>' +
+      '<button class="ov-tab ' + (tab === 'main' ? 'on' : '') + '" onclick="UI.storyTab=\'main\';UI.renderOverlay()">主线 · ' + (s.mainCh + s.townCh + (s.sideCh || 0)) + '/' + (D.STORY_MAIN.length + D.STORY_TOWN.length + (D.SIDE ? D.SIDE.length : 0)) + '</button>' +
       '<button class="ov-tab ' + (tab === 'reg' ? 'on' : '') + '" onclick="UI.storyTab=\'reg\';UI.renderOverlay()">熟客 · ' + Object.keys(s.regulars).filter(function (k) { return s.regulars[k].chapter >= 4; }).length + '/10</button>' +
       '</div>';
     if (tab === 'main') {
@@ -358,6 +358,17 @@
           out += '<details class="chap town-item"><summary><span class="chap-no">' + (ch.icon || '📰') + '</span>' + esc(ch.title) + '</summary><p class="letter-text">' + esc(ch.text) + '</p></details>';
         } else if (i === s.townCh) {
           out += '<div class="chap locked"><span class="chap-no">' + (ch.icon || '📰') + '</span> 🔒 ' + esc(ch.hint || '继续营业') + '</div>';
+        } else {
+          out += '<div class="chap locked dim"><span class="chap-no">…</span> ……</div>';
+        }
+      });
+      var sideArr = D.SIDE || [], sideN = s.sideCh || 0;
+      out += '<div class="tier-head">🎀 街角同好会 · 终章（' + sideN + '/' + sideArr.length + '）</div>';
+      sideArr.forEach(function (ch, i) {
+        if (i < sideN) {
+          out += '<details class="chap side-item"><summary><span class="chap-no">' + (ch.icon || '🎀') + '</span>' + esc(ch.title) + '</summary><p class="letter-text">' + esc(ch.text) + '</p><button class="link" onclick="UI.showMain(\'side\',' + i + ')">看漫画版 →</button></details>';
+        } else if (i === sideN) {
+          out += '<div class="chap locked"><span class="chap-no">' + (ch.icon || '🎀') + '</span> 🔒 ' + esc(ch.hint || '继续营业') + '</div>';
         } else {
           out += '<div class="chap locked dim"><span class="chap-no">…</span> ……</div>';
         }

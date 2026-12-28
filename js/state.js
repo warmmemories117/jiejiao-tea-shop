@@ -393,7 +393,7 @@
       settings: { sound: true, music: true },
       flags: { intro: false, tutDone: false, tutPending: null },
       craft: { ice: false, shake: false, finish: false, double: false, custom: false },
-      mainCh: 0, townCh: 0, customRecipes: [],
+      mainCh: 0, townCh: 0, sideCh: 0, customRecipes: [],
       teachQueue: [], mainQueue: [], storyQueue: [],
       compDays: 0, fairDay: 0,
       todayAct: null,
@@ -437,6 +437,7 @@
       if (!s.craft) s.craft = { ice: false, shake: false, finish: false, double: false, custom: false };
       if (s.mainCh == null) s.mainCh = 0;
       if (s.townCh == null) s.townCh = 0;
+      if (s.sideCh == null) s.sideCh = 0;
       if (!s.customRecipes) s.customRecipes = [];
       if (!s.teachQueue) s.teachQueue = [];
       if (!s.mainQueue) s.mainQueue = [];
